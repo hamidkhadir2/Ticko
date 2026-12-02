@@ -1,0 +1,34 @@
+Ticko – Stand Branch „elhameh“
+==============================
+
+Version:      0.9.0 (Entwicklungsstand, noch nicht in main)
+Stand:        02.12.2026
+Branch:       elhameh  (GitHub: hamidkhadir2/Ticko)
+Bearbeitet:   Elhameh – Frontend/UI, Rollen-Ansichten, Doku
+
+Technik
+-------
+PHP 8.2 (XAMPP 8.2.12) · MariaDB 10.4 (XAMPP 10.4.32)
+Kein Framework, keine CDNs – Schrift (Inter), CSS und JS lokal.
+Start lokal:  php -S 127.0.0.1:8000 -t public   →  http://127.0.0.1:8000/login.php
+Datenbank:    install.php?mode=install  (9 Tabellen + Testdaten)
+
+Neu in 0.9.0
+------------
+- Design im Jira-Stil: eine Blau-Skala, 3-px-Ecken, einheitliche Schrift
+- Seitenleiste mit Rollen-Avatar, Pfadleiste (Bereich › Seite)
+- Login-Seite in 3D, ohne Scrollen, responsiv bis 360 px
+- Ticket-Chat: Mitarbeiter / IT-Antwort / interne Notiz / System unterscheidbar
+- Panel „Ticketdaten“ mit Abschnitten
+- Tabellen: fester Kopf, ganze Zeile klickbar, Sofortfilter beim Tippen
+- „Mir zuweisen“ mit Ladezustand
+- Rote Zähler für ungelesene Nachrichten und neue Tickets
+  (neue Tabelle ticket_gelesen, Testdaten gelten als gelesen)
+- Impressum und Datenschutz (fiktive Firmendaten)
+- Benutzerhandbuch: docs/Benutzerhandbuch.md
+
+Offen
+-----
+- database/*.sql um Tabelle ticket_gelesen ergänzen (install.php ist aktuell)
+- Automatische Löschung: login_attempts 30 Tage, activity_log 90 Tage
+- Pull Request elhameh → main

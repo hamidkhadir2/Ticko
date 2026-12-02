@@ -77,13 +77,6 @@ require __DIR__ . '/../includes/header.php';
 		<?php endforeach; ?>
 	</section>
 
-	<!-- Neuigkeiten: roter Zähler für neue Tickets (nur IT-Support, nicht Admin) -->
-	<?php if ($benutzer['rolle'] === 'support'): ?>
-		<section class="neuigkeiten" aria-label="Neuigkeiten">
-			<a class="neuigkeit" href="queue.php?filter=unzugewiesen"><?= icon('ticket_neu.php') ?><span>Neue Tickets</span><?= zaehler($ungelesenSumme['neu'], 'neue Tickets', true) ?></a>
-		</section>
-	<?php endif; ?>
-
 	<h2 class="mb-sm">Zuletzt aktualisiert</h2>
 	<?php if ($liste === []): ?>
 		<div class="card empty">
