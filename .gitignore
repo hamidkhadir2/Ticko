@@ -1,0 +1,10 @@
+# Zugangsdaten – nie ins Repository (S9)
+config/config.php
+.env
+
+# System- und Editor-Dateien
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+Testzugaenge.txt

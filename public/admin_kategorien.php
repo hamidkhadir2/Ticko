@@ -3,21 +3,81 @@ declare(strict_types=1);
 
 /*
  * Ticko – Adm-02 Kategorienverwaltung (F15)
- * Löschen nur, wenn keine Tickets an der Kategorie hängen.
+ * DELETE-Beispiel: Löschen nur, wenn keine Tickets an der Kategorie hängen.
  */
 
-require_once __DIR__ . '/../src/demo_daten.php';
+require __DIR__ . '/../src/bootstrap.php';
 
-$benutzer = demo_benutzer('admin');
+$benutzer = anmeldung_pflicht(['admin']);
+
+$bearbeitenId = filter_input(INPUT_GET, 'bearbeiten', FILTER_VALIDATE_INT) ?: null;
+$werte = ['name' => '', 'beschreibung' => ''];
+$fehler = [];
+
+if ($bearbeitenId) {
+	$k = sql('SELECT name, description FROM categories WHERE id = ?', [$bearbeitenId])->fetch();
+	if ($k === false) {
+		$bearbeitenId = null;
+	} else {
+		$werte = ['name' => $k['name'], 'beschreibung' => (string) $k['description']];
+	}
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+	csrf_pruefen();
+	$aktion = post_text('aktion');
+
+	if ($aktion === 'loeschen') {
+		$id = post_int('kategorie_id');
+		// Bedingung direkt im DELETE – zusätzlich schützt der Fremdschlüssel (RESTRICT)
+		$geloescht = sql(
+			'DELETE FROM categories WHERE id = ? AND NOT EXISTS (SELECT 1 FROM tickets WHERE category_id = ?)',
+			[$id, $id]
+		)->rowCount();
+		meldung($geloescht === 1 ? 'success' : 'error', $geloescht === 1 ? 'Kategorie gelöscht.' : 'Kategorien mit Tickets können nicht gelöscht werden.');
+		weiterleiten('admin_kategorien.php');
+	}
+
+	if ($aktion === 'speichern') {
+		$id = post_int('kategorie_id');
+		$werte = ['name' => post_text('name'), 'beschreibung' => post_text('beschreibung')];
+
+		if ($werte['name'] === '' || laenge($werte['name']) > 100) {
+			$fehler['name'] = 'Bitte einen Namen eingeben (max. 100 Zeichen).';
+		} elseif (sql('SELECT 1 FROM categories WHERE name = ? AND id <> ?', [$werte['name'], $id ?? 0])->fetch()) {
+			$fehler['name'] = 'Diese Kategorie gibt es schon.';
+		}
+		if (laenge($werte['beschreibung']) > 255) {
+			$fehler['beschreibung'] = 'Höchstens 255 Zeichen.';
+		}
+
+		if ($fehler === []) {
+			if ($id) {
+				sql('UPDATE categories SET name = ?, description = ? WHERE id = ?', [$werte['name'], $werte['beschreibung'] ?: null, $id]);
+				meldung('success', 'Kategorie gespeichert.');
+			} else {
+				sql('INSERT INTO categories (name, description) VALUES (?, ?)', [$werte['name'], $werte['beschreibung'] ?: null]);
+				meldung('success', 'Kategorie angelegt.');
+			}
+			weiterleiten('admin_kategorien.php');
+		}
+		$bearbeitenId = $id;
+	}
+}
+
+$liste = sql(
+	'SELECT c.id, c.name, c.description, COUNT(t.id) AS anzahl
+	 FROM categories c LEFT JOIN tickets t ON t.category_id = c.id
+	 GROUP BY c.id, c.name, c.description
+	 ORDER BY c.name'
+)->fetchAll();
+
 $seitenTitel = 'Kategorienverwaltung';
 $aktuelleSeite = 'admin_kategorien.php';
-
-// Anzahl Tickets je Kategorie
-$anzahl = array_count_values(array_column($demoTickets, 'category_id'));
-
 require __DIR__ . '/../includes/header.php';
 ?>
 <div class="container">
+	<?= meldung_ausgeben() ?>
 	<div class="page-head"><h1>Kategorienverwaltung</h1></div>
 
 	<div class="grid-detail">
@@ -26,21 +86,21 @@ require __DIR__ . '/../includes/header.php';
 				<caption class="sr-only">Alle Kategorien</caption>
 				<thead><tr><th scope="col">Name</th><th scope="col">Beschreibung</th><th scope="col">Tickets</th><th scope="col"><span class="sr-only">Aktionen</span></th></tr></thead>
 				<tbody>
-				<?php foreach ($demoKategorien as $k): $n = $anzahl[$k['id']] ?? 0; ?>
+				<?php foreach ($liste as $k): ?>
 					<tr>
 						<td><strong><?= e($k['name']) ?></strong></td>
-						<td class="muted"><?= e($k['beschreibung']) ?></td>
-						<td><?= (int) $n ?></td>
-						<td style="white-space:nowrap">
+						<td class="muted"><?= e($k['description']) ?></td>
+						<td><?= (int) $k['anzahl'] ?></td>
+						<td class="nowrap">
 							<a class="btn btn-secondary btn-small" href="?bearbeiten=<?= (int) $k['id'] ?>">Bearbeiten</a>
-							<?php if ($n === 0): ?>
-								<form action="admin_kategorien.php" method="post" style="display:inline" data-bestaetigen="Kategorie <?= e($k['name']) ?> wirklich löschen?">
-									<input type="hidden" name="csrf_token" value="">
+							<?php if ((int) $k['anzahl'] === 0): ?>
+								<form action="admin_kategorien.php" method="post" class="inline" data-bestaetigen="Kategorie <?= e($k['name']) ?> wirklich löschen?">
+									<?= csrf_feld() ?>
 									<input type="hidden" name="kategorie_id" value="<?= (int) $k['id'] ?>">
-									<button type="submit" class="btn btn-danger btn-small">Löschen</button>
+									<button type="submit" class="btn btn-danger btn-small" name="aktion" value="loeschen">Löschen</button>
 								</form>
 							<?php else: ?>
-								<span class="muted" style="font-size:.75rem">nicht löschbar</span>
+								<span class="muted small">nicht löschbar</span>
 							<?php endif; ?>
 						</td>
 					</tr>
@@ -49,19 +109,25 @@ require __DIR__ . '/../includes/header.php';
 			</table>
 		</div>
 
-		<form class="card" action="admin_kategorien.php" method="post" novalidate>
-			<h2 style="margin-bottom:16px">Kategorie anlegen</h2>
-			<input type="hidden" name="csrf_token" value="">
-			<div class="field">
+		<form class="card panel" action="admin_kategorien.php<?= $bearbeitenId ? '?bearbeiten=' . (int) $bearbeitenId : '' ?>" method="post" novalidate>
+			<h2 class="panel-titel"><?= $bearbeitenId ? 'Kategorie bearbeiten' : 'Kategorie anlegen' ?></h2>
+			<?= csrf_feld() ?>
+			<?php if ($bearbeitenId): ?><input type="hidden" name="kategorie_id" value="<?= (int) $bearbeitenId ?>"><?php endif; ?>
+			<div class="field<?= isset($fehler['name']) ? ' has-error' : '' ?>">
 				<label for="kname">Name *</label>
-				<input type="text" id="kname" name="name" maxlength="100" required>
+				<input type="text" id="kname" name="name" maxlength="100" required value="<?= e($werte['name']) ?>" aria-describedby="kname-h">
+				<span class="hint" id="kname-h"><?= e($fehler['name'] ?? '') ?></span>
 			</div>
-			<div class="field">
+			<div class="field<?= isset($fehler['beschreibung']) ? ' has-error' : '' ?>">
 				<label for="kbeschreibung">Beschreibung</label>
-				<input type="text" id="kbeschreibung" name="beschreibung" maxlength="255">
+				<input type="text" id="kbeschreibung" name="beschreibung" maxlength="255" value="<?= e($werte['beschreibung']) ?>" aria-describedby="kb-h">
+				<span class="hint" id="kb-h"><?= e($fehler['beschreibung'] ?? '') ?></span>
 			</div>
-			<button type="submit" class="btn btn-primary btn-block">Kategorie speichern</button>
-			<p class="muted" style="font-size:.75rem;margin:12px 0 0">Kategorien mit Tickets können nicht gelöscht werden.</p>
+			<div class="form-actions">
+				<button type="submit" class="btn btn-primary" name="aktion" value="speichern">Kategorie speichern</button>
+				<?php if ($bearbeitenId): ?><a class="btn btn-secondary" href="admin_kategorien.php">Abbrechen</a><?php endif; ?>
+			</div>
+			<p class="muted small mt-md">Kategorien mit Tickets können nicht gelöscht werden.</p>
 		</form>
 	</div>
 </div>
