@@ -4,7 +4,7 @@ declare(strict_types=1);
 /*
  * =====================================================================
  * Ticko – install.php
- * Legt die komplette Datenbank an: Datenbank, 8 Tabellen und Testdaten.
+ * Legt die komplette Datenbank an: Datenbank, 9 Tabellen und Testdaten.
  *
  * Aufruf (XAMPP):  http://localhost/ticko/install.php?mode=install
  * Neu aufsetzen:   http://localhost/ticko/install.php?mode=reinstall
@@ -179,6 +179,21 @@ REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 SQL;
 
+// 9) Wer hat welches Ticket wann zuletzt geöffnet (für „neu“ / „ungelesen“)
+$stmt_11 = <<<SQL
+CREATE TABLE ticket_gelesen (
+user_id INT UNSIGNED NOT NULL,
+ticket_id INT UNSIGNED NOT NULL,
+gelesen_am DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+PRIMARY KEY (user_id, ticket_id),
+KEY idx_gelesen_ticket (ticket_id),
+CONSTRAINT fk_gelesen_user FOREIGN KEY (user_id)
+REFERENCES users(id) ON DELETE CASCADE,
+CONSTRAINT fk_gelesen_ticket FOREIGN KEY (ticket_id)
+REFERENCES tickets(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+SQL;
+
 // ---------------------------------------------------------------------
 // Testdaten
 // ---------------------------------------------------------------------
@@ -308,7 +323,7 @@ try {
 
 	// Struktur anlegen
 	foreach ([$stmt_01, $stmt_02, $stmt_03, $stmt_04, $stmt_05, $stmt_06,
-	          $stmt_07, $stmt_08, $stmt_09, $stmt_10] as $sql) {
+	          $stmt_07, $stmt_08, $stmt_09, $stmt_10, $stmt_11] as $sql) {
 		$stmt = $pdo->prepare($sql);
 		$stmt->execute();
 	}
@@ -369,6 +384,11 @@ try {
 		$stmt->execute($zeile);
 	}
 
+	// Testdaten gelten als gelesen – rote Zähler erscheinen erst für echte Neuigkeiten
+	$stmt = $pdo->prepare('INSERT INTO ticket_gelesen (user_id, ticket_id, gelesen_am)
+	                       SELECT u.id, t.id, NOW() FROM users u CROSS JOIN tickets t');
+	$stmt->execute();
+
 	$pdo->commit();
 } catch (PDOException $e) {
 	if ($pdo->inTransaction()) {
@@ -378,7 +398,7 @@ try {
 }
 
 // Kurze Kontrolle: Anzahl der Datensätze je Tabelle
-$tabellen = ['roles', 'users', 'categories', 'tickets', 'comments', 'ticket_history', 'login_attempts', 'activity_log'];
+$tabellen = ['roles', 'users', 'categories', 'tickets', 'comments', 'ticket_history', 'login_attempts', 'activity_log', 'ticket_gelesen'];
 $ergebnis = [];
 foreach ($tabellen as $tabelle) {
 	// Tabellenname stammt aus der festen Liste oben (Weißliste), nicht vom Benutzer

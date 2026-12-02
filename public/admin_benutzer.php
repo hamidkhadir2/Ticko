@@ -2,39 +2,134 @@
 declare(strict_types=1);
 
 /*
- * Ticko – Adm-01 Benutzerverwaltung (F03, F14)
+ * Ticko – Adm-01 Benutzerverwaltung (F03, F14, S11)
  * Admin legt Benutzer an, ändert Rollen, aktiviert/deaktiviert.
+ * Benutzer werden nicht gelöscht, sondern deaktiviert (Tickets bleiben erhalten).
  */
 
-require_once __DIR__ . '/../src/demo_daten.php';
+require __DIR__ . '/../src/bootstrap.php';
 
-$benutzer = demo_benutzer('admin');
+$benutzer = anmeldung_pflicht(['admin']);
+$rollen = sql('SELECT id, name FROM roles ORDER BY id')->fetchAll();
+$rollenNachName = array_column($rollen, 'id', 'name');
+
+$werte = ['name' => '', 'email' => '', 'rolle' => 'employee'];
+$fehler = [];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+	csrf_pruefen();
+	$aktion = post_text('aktion');
+
+	if ($aktion === 'anlegen') {
+		$werte = ['name' => post_text('name'), 'email' => mb_strtolower(post_text('email')), 'rolle' => post_text('rolle')];
+		$start = $_POST['startpasswort'] ?? '';
+
+		if ($werte['name'] === '' || laenge($werte['name']) > 100) {
+			$fehler['name'] = 'Bitte einen Namen eingeben (max. 100 Zeichen).';
+		}
+		if (!filter_var($werte['email'], FILTER_VALIDATE_EMAIL) || laenge($werte['email']) > 255) {
+			$fehler['email'] = 'Bitte eine gültige E-Mail-Adresse eingeben.';
+		} elseif (sql('SELECT 1 FROM users WHERE email = ?', [$werte['email']])->fetch()) {
+			$fehler['email'] = 'Diese E-Mail ist bereits vergeben.';
+		}
+		if (!isset($rollenNachName[$werte['rolle']])) {
+			$fehler['rolle'] = 'Bitte eine Rolle wählen.';
+		}
+		if (!is_string($start) || laenge($start) < 15 || laenge($start) > 64) {
+			$fehler['start'] = 'Das Startpasswort braucht 15 bis 64 Zeichen.';
+		}
+
+		if ($fehler === []) {
+			sql(
+				'INSERT INTO users (role_id, name, email, password_hash, must_change_password) VALUES (?, ?, ?, ?, 1)',
+				[$rollenNachName[$werte['rolle']], $werte['name'], $werte['email'], password_hash($start, PASSWORD_ARGON2ID)]
+			);
+			protokollieren($benutzer['id'], 'user_created');
+			meldung('success', 'Benutzer ' . $werte['name'] . ' wurde angelegt. Das Passwort muss beim ersten Login geändert werden.');
+			weiterleiten('admin_benutzer.php');
+		}
+	}
+
+	if ($aktion === 'status' || $aktion === 'rolle') {
+		$zielId = post_int('user_id');
+		$ziel = $zielId ? sql('SELECT id, name, is_active FROM users WHERE id = ?', [$zielId])->fetch() : false;
+
+		if ($ziel === false) {
+			meldung('error', 'Benutzer nicht gefunden.');
+		} elseif ((int) $ziel['id'] === $benutzer['id']) {
+			meldung('error', 'Das eigene Konto kann hier nicht geändert werden.');   // sonst sperrt sich der Admin aus
+		} elseif ($aktion === 'status') {
+			$neu = (int) $ziel['is_active'] === 1 ? 0 : 1;
+			sql('UPDATE users SET is_active = ? WHERE id = ?', [$neu, $ziel['id']]);
+			protokollieren($benutzer['id'], $neu ? 'user_activated' : 'user_deactivated');
+			meldung('success', $ziel['name'] . ($neu ? ' wurde aktiviert.' : ' wurde deaktiviert.'));
+		} else {
+			$rolle = post_text('rolle');
+			if (!isset($rollenNachName[$rolle])) {
+				meldung('error', 'Ungültige Rolle.');
+			} else {
+				sql('UPDATE users SET role_id = ? WHERE id = ?', [$rollenNachName[$rolle], $ziel['id']]);
+				protokollieren($benutzer['id'], 'role_changed');
+				meldung('success', 'Rolle von ' . $ziel['name'] . ' ist jetzt ' . ROLLE_LABEL[$rolle] . '.');
+			}
+		}
+		weiterleiten('admin_benutzer.php');
+	}
+}
+
+$liste = sql(
+	'SELECT u.id, u.name, u.email, u.is_active, u.must_change_password, r.name AS rolle
+	 FROM users u JOIN roles r ON r.id = u.role_id
+	 ORDER BY u.is_active DESC, u.name'
+)->fetchAll();
+
 $seitenTitel = 'Benutzerverwaltung';
 $aktuelleSeite = 'admin_benutzer.php';
-
 require __DIR__ . '/../includes/header.php';
 ?>
 <div class="container">
+	<?= meldung_ausgeben() ?>
 	<div class="page-head"><h1>Benutzerverwaltung</h1></div>
 
 	<div class="grid-detail">
 		<div class="card card-table table-wrap">
 			<table class="data">
 				<caption class="sr-only">Alle Benutzer</caption>
-				<thead><tr><th scope="col">Name</th><th scope="col">E-Mail</th><th scope="col">Rolle</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Aktion</span></th></tr></thead>
+				<thead><tr><th scope="col">Name · Status</th><th scope="col">Rolle</th><th scope="col"><span class="sr-only">Aktion</span></th></tr></thead>
 				<tbody>
-				<?php foreach ($demoBenutzer as $u): ?>
+				<?php foreach ($liste as $u): $eigenes = (int) $u['id'] === $benutzer['id']; ?>
 					<tr>
-						<td><strong><?= e($u['name']) ?></strong></td>
-						<td class="muted"><?= e($u['email']) ?></td>
-						<td><?= e(ROLLE_LABEL[$u['rolle']]) ?></td>
-						<td><?= $u['aktiv'] ? '<span class="badge badge-resolved">Aktiv</span>' : '<span class="badge badge-closed">Deaktiviert</span>' ?></td>
 						<td>
-							<?php if ($u['id'] !== $benutzer['id']): ?>
-								<form action="admin_benutzer.php" method="post" data-bestaetigen="<?= $u['aktiv'] ? 'Benutzer ' . e($u['name']) . ' wirklich deaktivieren?' : '' ?>">
-									<input type="hidden" name="csrf_token" value="">
+							<div class="name-zeile">
+								<strong><?= e($u['name']) ?></strong>
+								<?= (int) $u['is_active'] === 1 ? '<span class="badge badge-resolved">Aktiv</span>' : '<span class="badge badge-closed">Deaktiviert</span>' ?>
+							</div>
+							<div class="muted small"><?= e($u['email']) ?></div>
+							<?php if ((int) $u['must_change_password'] === 1): ?><div class="muted small">Passwortwechsel offen</div><?php endif; ?>
+						</td>
+						<td>
+							<?php if ($eigenes): ?>
+								<?= e(ROLLE_LABEL[$u['rolle']]) ?> <span class="muted small">(du)</span>
+							<?php else: ?>
+								<form class="inline-form" action="admin_benutzer.php" method="post">
+									<?= csrf_feld() ?>
 									<input type="hidden" name="user_id" value="<?= (int) $u['id'] ?>">
-									<button type="submit" class="btn btn-secondary btn-small"><?= $u['aktiv'] ? 'Deaktivieren' : 'Aktivieren' ?></button>
+									<label class="sr-only" for="rolle-<?= (int) $u['id'] ?>">Rolle von <?= e($u['name']) ?></label>
+									<select id="rolle-<?= (int) $u['id'] ?>" name="rolle">
+										<?php foreach (ROLLE_LABEL as $wert => $text): ?>
+											<option value="<?= e($wert) ?>"<?= $wert === $u['rolle'] ? ' selected' : '' ?>><?= e($text) ?></option>
+										<?php endforeach; ?>
+									</select>
+									<button type="submit" class="btn btn-secondary btn-small" name="aktion" value="rolle">Ändern</button>
+								</form>
+							<?php endif; ?>
+						</td>
+						<td class="zelle-aktion">
+							<?php if (!$eigenes): ?>
+								<form action="admin_benutzer.php" method="post"<?= (int) $u['is_active'] === 1 ? ' data-bestaetigen="' . e($u['name']) . ' wirklich deaktivieren?"' : '' ?>>
+									<?= csrf_feld() ?>
+									<input type="hidden" name="user_id" value="<?= (int) $u['id'] ?>">
+									<button type="submit" class="btn btn-secondary btn-small" name="aktion" value="status"><?= (int) $u['is_active'] === 1 ? 'Deaktivieren' : 'Aktivieren' ?></button>
 								</form>
 							<?php endif; ?>
 						</td>
@@ -44,31 +139,33 @@ require __DIR__ . '/../includes/header.php';
 			</table>
 		</div>
 
-		<form class="card" action="admin_benutzer.php" method="post" novalidate>
-			<h2 style="margin-bottom:16px">Benutzer anlegen</h2>
-			<input type="hidden" name="csrf_token" value="">
-			<div class="field">
+		<form class="card panel" action="admin_benutzer.php" method="post" novalidate>
+			<h2 class="panel-titel">Benutzer anlegen</h2>
+			<?= csrf_feld() ?>
+			<div class="field<?= isset($fehler['name']) ? ' has-error' : '' ?>">
 				<label for="name">Name *</label>
-				<input type="text" id="name" name="name" maxlength="100" required autocomplete="off">
+				<input type="text" id="name" name="name" maxlength="100" required autocomplete="off" value="<?= e($werte['name']) ?>" aria-describedby="name-h">
+				<span class="hint" id="name-h"><?= e($fehler['name'] ?? '') ?></span>
 			</div>
-			<div class="field">
+			<div class="field<?= isset($fehler['email']) ? ' has-error' : '' ?>">
 				<label for="mail">E-Mail *</label>
-				<input type="email" id="mail" name="email" maxlength="255" required autocomplete="off" placeholder="name@ticko.local">
+				<input type="email" id="mail" name="email" maxlength="255" required autocomplete="off" placeholder="name@ticko.local" value="<?= e($werte['email']) ?>" aria-describedby="mail-h">
+				<span class="hint" id="mail-h"><?= e($fehler['email'] ?? '') ?></span>
 			</div>
-			<div class="field">
+			<div class="field<?= isset($fehler['rolle']) ? ' has-error' : '' ?>">
 				<label for="rolle">Rolle *</label>
 				<select id="rolle" name="rolle">
 					<?php foreach (ROLLE_LABEL as $wert => $text): ?>
-						<option value="<?= e($wert) ?>"><?= e($text) ?></option>
+						<option value="<?= e($wert) ?>"<?= $wert === $werte['rolle'] ? ' selected' : '' ?>><?= e($text) ?></option>
 					<?php endforeach; ?>
 				</select>
 			</div>
-			<div class="field">
+			<div class="field<?= isset($fehler['start']) ? ' has-error' : '' ?>">
 				<label for="start">Startpasswort *</label>
-				<input type="text" id="start" name="startpasswort" minlength="15" required autocomplete="off" aria-describedby="start-hinweis">
-				<span class="hint" id="start-hinweis">Mind. 15 Zeichen. Muss beim ersten Login geändert werden.</span>
+				<input type="text" id="start" name="startpasswort" minlength="15" maxlength="64" required autocomplete="off" aria-describedby="start-h">
+				<span class="hint" id="start-h"><?= e($fehler['start'] ?? 'Mind. 15 Zeichen. Muss beim ersten Login geändert werden.') ?></span>
 			</div>
-			<button type="submit" class="btn btn-primary btn-block">Benutzer anlegen</button>
+			<button type="submit" class="btn btn-primary btn-block" name="aktion" value="anlegen">Benutzer anlegen</button>
 		</form>
 	</div>
 </div>

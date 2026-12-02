@@ -25,21 +25,39 @@ $menue = [
 ];
 
 $links = $menue[$benutzer['rolle']] ?? [];
+$rolle = $benutzer['rolle'];
+
 ?>
-<header class="nav">
-	<a class="logo" href="dashboard.php"><span class="logo-mark" aria-hidden="true"></span>Ticko</a>
-	<nav aria-label="Hauptnavigation" style="flex:1">
+<header class="sidebar">
+	<a class="logo" href="dashboard.php">
+		<img class="logo-mark" src="img/logo.svg" alt="" width="32" height="32">
+		<span class="logo-text">Ticko</span>
+	</a>
+	<p class="rolle-chip rolle-chip-<?= e($rolle) ?>"><?= rolle_bild($rolle, 22) ?><?= e(ROLLE_BEREICH[$rolle] ?? '') ?></p>
+	<nav aria-label="Hauptnavigation" class="grow">
 		<ul class="nav-links">
 			<?php foreach ($links as $datei => $text): ?>
-				<li><a href="<?= e($datei) ?>"<?= $datei === $aktuelleSeite ? ' aria-current="page"' : '' ?>><?= e($text) ?></a></li>
+				<?php
+				// Roter Zähler: IT an der Queue (neue Tickets + Nachrichten), Mitarbeiter an „Meine Tickets“
+				$menueZaehler = match ($datei) {
+					'queue.php'         => $ungelesenSumme['gesamt'],
+					'meine_tickets.php' => $ungelesenSumme['nachrichten'],
+					default             => 0,
+				};
+				?>
+				<li><a href="<?= e($datei) ?>"<?= $datei === $aktuelleSeite ? ' aria-current="page"' : '' ?>><?= icon($datei) ?><span><?= e($text) ?></span><?= zaehler($menueZaehler, 'Neuigkeiten') ?></a></li>
 			<?php endforeach; ?>
 		</ul>
 	</nav>
 	<div class="nav-user">
-		<span><?= e($benutzer['name']) ?> · <?= e(ROLLE_LABEL[$benutzer['rolle']]) ?></span>
+		<?= rolle_bild($rolle, 40, 'avatar avatar-' . $rolle) ?>
+		<span class="nav-user-text">
+			<span class="nav-user-name"><?= e($benutzer['name']) ?></span>
+			<span class="nav-user-rolle"><?= e(ROLLE_LABEL[$rolle] ?? '') ?></span>
+		</span>
 		<!-- Abmelden immer per POST, nie per GET (S4) -->
 		<form action="logout.php" method="post">
-			<input type="hidden" name="csrf_token" value="">
+			<?= csrf_feld() ?>
 			<button type="submit" class="link-button">Abmelden</button>
 		</form>
 	</div>
