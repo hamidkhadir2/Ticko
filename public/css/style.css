@@ -820,19 +820,6 @@ tr:hover .btn-zuweisen:not(:hover) { border-color: #0052CC; box-shadow: 0 0 0 3p
   font-size: 0.625rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
 }
 
-/* Leiste „Neuigkeiten“ im Dashboard */
-.neuigkeiten { display: flex; flex-wrap: wrap; gap: var(--spacing-sm); margin-bottom: var(--spacing-lg); }
-.neuigkeit {
-  display: inline-flex; align-items: center; gap: 8px;
-  padding: 8px 12px; border-radius: var(--radius-md);
-  background: var(--color-bg-surface); border: 1px solid var(--color-border-default); box-shadow: var(--schatten-sm);
-  color: var(--color-text-primary); font-weight: 600; text-decoration: none;
-  transition: transform .2s var(--kurve), box-shadow .2s ease, border-color .2s ease;
-}
-.neuigkeit .icon { color: #0052CC; }
-.neuigkeit .zaehler { margin-left: 4px; }
-.neuigkeit:hover { transform: translateY(-2px); box-shadow: var(--schatten-md); border-color: #0052CC; }
-.neuigkeit:has(.zaehler:not(.zaehler-null)) { border-left: 3px solid #C9372C; }
 @media (prefers-reduced-motion: reduce) { .zaehler { animation: none !important; } }
 
 /* „Neu“-Marke kleiner und dezenter */

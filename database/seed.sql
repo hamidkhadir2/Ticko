@@ -81,3 +81,7 @@ INSERT INTO activity_log (user_id, action, ip, created_at) VALUES
   (4,    'login_failed',   '127.0.0.1', '2026-11-27 08:55:00'),
   (4,    'login_success',  '127.0.0.1', '2026-11-27 08:56:00'),
   (2,    'login_success',  '127.0.0.1', '2026-11-27 08:58:00');
+
+-- Testdaten gelten als gelesen: rote Zähler erst für echte Neuigkeiten
+INSERT INTO ticket_gelesen (user_id, ticket_id, gelesen_am)
+SELECT u.id, t.id, NOW() FROM users u CROSS JOIN tickets t;

@@ -2,7 +2,7 @@
 -- Ticko – Internes IT-Ticketsystem
 -- Datei: schema.sql  (Struktur der Datenbank)
 -- DBMS: MySQL 8 / MariaDB 10.4+ (z. B. XAMPP)
--- 8 Tabellen in 3NF: 6 Kerntabellen + 2 Sicherheitstabellen
+-- 9 Tabellen in 3NF: 7 Kerntabellen + 2 Sicherheitstabellen
 -- Import: phpMyAdmin → Importieren → schema.sql, danach seed.sql
 -- =====================================================================
 
@@ -11,7 +11,7 @@ CREATE DATABASE IF NOT EXISTS ticko
 USE ticko;
 
 SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS activity_log, login_attempts, ticket_history,
+DROP TABLE IF EXISTS ticket_gelesen, activity_log, login_attempts, ticket_history,
                      comments, tickets, categories, users, roles;
 SET FOREIGN_KEY_CHECKS = 1;
 
@@ -138,4 +138,18 @@ CREATE TABLE activity_log (
   PRIMARY KEY (id),
   KEY idx_activity_user (user_id),
   CONSTRAINT fk_activity_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------------------
+-- 9) ticket_gelesen – wer hat welches Ticket wann zuletzt geöffnet
+--    (Grundlage für „NEU“ und die roten Zähler für ungelesene Nachrichten)
+-- ---------------------------------------------------------------------
+CREATE TABLE ticket_gelesen (
+  user_id     INT UNSIGNED NOT NULL,
+  ticket_id   INT UNSIGNED NOT NULL,
+  gelesen_am  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (user_id, ticket_id),
+  KEY idx_gelesen_ticket (ticket_id),
+  CONSTRAINT fk_gelesen_user   FOREIGN KEY (user_id)   REFERENCES users (id)   ON DELETE CASCADE,
+  CONSTRAINT fk_gelesen_ticket FOREIGN KEY (ticket_id) REFERENCES tickets (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
