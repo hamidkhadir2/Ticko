@@ -79,7 +79,7 @@ Alle Pflichtpunkte sind durch Ticko abgedeckt; offen ist nur die Abstimmung zu R
 
 ## 5. Datenbank
 
-Acht Tabellen in 3NF (6 Kern + 2 Sicherheit); tickets ist das Zentrum und verweist auf Benutzer und Kategorie.
+Neun Tabellen in 3NF (7 Kern + 2 Sicherheit); tickets ist das Zentrum und verweist auf Benutzer und Kategorie. Seit Version 0.9.0 ergänzt: ticket_gelesen.
 
 | Tabelle | Wichtige Spalten | Beziehung |
 |---|---|---|
@@ -89,6 +89,7 @@ Acht Tabellen in 3NF (6 Kern + 2 Sicherheit); tickets ist das Zentrum und verwei
 | tickets | id, user_id, assigned_to (NULL), category_id, subject, description, priority, status, resolution, created_at, updated_at | n : 1 users, categories |
 | comments | id, ticket_id, user_id, message, is_internal, created_at | n : 1 tickets, users |
 | ticket_history | id, ticket_id, user_id, old_status, new_status, changed_at | n : 1 tickets, users |
+| ticket_gelesen | user_id + ticket_id (zusammengesetzter PK), gelesen_am – für „neu“ / ungelesene Nachrichten | n : 1 users, tickets |
 | login_attempts | id, email, ip, attempted_at, success (für S7) | – |
 | activity_log | id, user_id (NULL), action, ip, created_at (für S11) | n : 1 users |
 
