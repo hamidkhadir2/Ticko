@@ -8,36 +8,31 @@ Ticko is a web-based IT Helpdesk and Ticket Management System that enables emplo
 
 ## Installation (local)
 
-1. **Create your config file** – it holds the database credentials and is not in the repository (`.gitignore`):
+One step, like before – `install.php` sets everything up:
 
-   ```
-   copy config\config.example.php config\config.php        (Windows CMD)
-   cp config/config.example.php config/config.php            (Git Bash / macOS / Linux)
-   ```
+1. Copy the project to `C:\xampp\htdocs\ticko` and start **Apache** and **MySQL** in XAMPP.
+2. Open **`http://localhost/ticko/install.php?mode=install`**
+   - creates `config/config.php` automatically from `config/config.example.php` (if missing),
+   - creates the database `ticko` with 9 tables and demo data.
+3. Click **„Zur Anmeldung“** (or open `http://localhost/ticko/public/login.php`) and log in with a demo account –
+   e-mail addresses and the shared demo password are in the comment at the top of `install.php` (local use only).
+4. Delete or rename `install.php` afterwards.
 
-   Open `config/config.php` and set `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS`.
-   With a default XAMPP setup (`root`, empty password) the example values already work.
+Opening the app before installing shows a page *„Ticko ist noch nicht eingerichtet“* with a button that starts the installation.
 
-   > If you see *„config/config.php fehlt“*, this step is missing.
+**Without XAMPP's Apache (PHP built-in server)** – run in the project folder:
 
-2. **Create the database** (9 tables + demo data) – choose one:
-   - Open `http://localhost/ticko/install.php?mode=install`
-     (`mode=reinstall` deletes the existing `ticko` database and rebuilds it), **or**
-   - phpMyAdmin → *Import* → `database/ticko_install.sql`.
+```
+php install.php install
+php -S 127.0.0.1:8000 -t public
+```
 
-   After pulling a new version with database changes (e.g. the table `ticket_gelesen` in 0.9.0), rebuild or import again.
-   Delete or rename `install.php` after the installation.
+then open `http://127.0.0.1:8000/login.php`.
 
-3. **Start the app** – either put the project into `C:\xampp\htdocs\ticko` and open
-   `http://localhost/ticko/public/login.php`, or use PHP's built-in server from the project folder:
-
-   ```
-   php -S 127.0.0.1:8000 -t public
-   ```
-
-   then open `http://127.0.0.1:8000/login.php`.
-
-4. **Log in** with a demo account – the e-mail addresses and the shared demo password are listed in the comment at the top of `install.php` (local use only).
+**Notes**
+- Different database login (not `root` without password)? Adjust `config/config.php` and run the installation again.
+- `mode=reinstall` (or `php install.php reinstall`) deletes the existing `ticko` database and rebuilds it – needed after pulling a version with database changes (e.g. table `ticket_gelesen` in 0.9.0). Alternative: phpMyAdmin → *Import* → `database/ticko_install.sql`.
+- `config/config.php` holds the credentials and is never committed (`.gitignore`).
 
 ## Documentation
 

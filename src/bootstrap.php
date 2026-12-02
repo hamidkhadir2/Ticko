@@ -8,7 +8,19 @@ declare(strict_types=1);
 
 $konfig = __DIR__ . '/../config/config.php';
 if (!is_file($konfig)) {
-	exit('config/config.php fehlt. Bitte config/config.example.php kopieren und anpassen.');
+	// Noch nicht installiert (z. B. frisch geklont): freundlicher Hinweis statt Fehlermeldung.
+	// install.php legt config/config.php und die Datenbank in einem Schritt an.
+	http_response_code(503);
+	header('Content-Type: text/html; charset=utf-8');
+	exit('<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+		. '<title>Ticko einrichten</title><style>body{font-family:system-ui,sans-serif;max-width:560px;margin:10vh auto;padding:0 16px;color:#172B4D;line-height:1.5}'
+		. 'a.knopf{display:inline-block;background:#0052CC;color:#fff;padding:10px 16px;border-radius:3px;text-decoration:none;font-weight:600}'
+		. 'code{background:#F4F5F7;padding:2px 5px;border-radius:3px}</style></head><body>'
+		. '<h1>Ticko ist noch nicht eingerichtet</h1>'
+		. '<p>Die Installation legt die Konfiguration und die Datenbank mit Testdaten in einem Schritt an.</p>'
+		. '<p><a class="knopf" href="../install.php?mode=install">Jetzt installieren</a></p>'
+		. '<p>Läuft Ticko mit dem eingebauten PHP-Server, im Projektordner ausführen:<br><code>php install.php install</code></p>'
+		. '</body></html>');
 }
 require_once $konfig;
 
