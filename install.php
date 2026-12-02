@@ -9,6 +9,8 @@ declare(strict_types=1);
  * Aufruf (XAMPP):  http://localhost/ticko/install.php?mode=install
  * Neu aufsetzen:   http://localhost/ticko/install.php?mode=reinstall
  *                  (löscht die vorhandene Datenbank "ticko" komplett!)
+ * Konsole:         php install.php install   (bzw. reinstall)
+ * Fehlt config/config.php, wird sie automatisch aus config.example.php angelegt.
  *
  * Testkonten – Passwort für alle: Ticko-Demo-2026!
  *   Admin        admin@ticko.local
@@ -21,13 +23,13 @@ declare(strict_types=1);
  * =====================================================================
  */
 
-const DB_HOST = '127.0.0.1';
-const DB_NAME = 'ticko';
-const DB_USER = 'root';
-const DB_PASS = '';
-
 const DEMO_PASSWORT = 'Ticko-Demo-2026!';
 
+// Aufruf im Browser (install.php?mode=install) oder in der Konsole (php install.php install)
+$istKonsole = PHP_SAPI === 'cli';
+if ($istKonsole) {
+	$_GET['mode'] = $argv[1] ?? '';
+}
 $_GET['mode'] ??= '';
 
 // Sicherheit: Installation nur vom eigenen Rechner aus erlauben
@@ -38,7 +40,30 @@ if (!in_array($clientIp, ['127.0.0.1', '::1'], true)) {
 }
 
 if ($_GET['mode'] !== 'install' && $_GET['mode'] !== 'reinstall') {
-	exit('Bitte install.php?mode=install aufrufen.');
+	exit($istKonsole
+		? "Aufruf: php install.php install   (oder: php install.php reinstall)
+"
+		: 'Bitte install.php?mode=install aufrufen.');
+}
+
+// ---------------------------------------------------------------------
+// Konfiguration: config/config.php automatisch aus der Beispieldatei anlegen,
+// falls sie fehlt (z. B. direkt nach dem Klonen). Danach gelten deren DB-Werte.
+// ---------------------------------------------------------------------
+$konfigDatei = __DIR__ . '/config/config.php';
+$beispielDatei = __DIR__ . '/config/config.example.php';
+$konfigAngelegt = false;
+if (!is_file($konfigDatei)) {
+	if (!is_file($beispielDatei) || !copy($beispielDatei, $konfigDatei)) {
+		exit('config/config.php konnte nicht angelegt werden. Bitte config/config.example.php von Hand nach config/config.php kopieren.');
+	}
+	$konfigAngelegt = true;
+}
+require $konfigDatei;
+
+// Die SQL-Anweisungen unten legen die Datenbank „ticko“ an
+if (DB_NAME !== 'ticko') {
+	exit('install.php legt die Datenbank "ticko" an. Bitte DB_NAME in config/config.php auf "ticko" setzen.');
 }
 
 // ---------------------------------------------------------------------
@@ -406,6 +431,24 @@ foreach ($tabellen as $tabelle) {
 	$stmt->execute();
 	$ergebnis[$tabelle] = (int) $stmt->fetch()['anzahl'];
 }
+
+if ($istKonsole) {
+	echo "Installation erfolgreich – Datenbank " . DB_NAME . " angelegt.
+";
+	if ($konfigAngelegt) {
+		echo "config/config.php wurde aus config.example.php angelegt.
+";
+	}
+	foreach ($ergebnis as $tabelle => $anzahl) {
+		printf("  %-16s %d
+", $tabelle, $anzahl);
+	}
+	echo "Start: php -S 127.0.0.1:8000 -t public  →  http://127.0.0.1:8000/login.php
+";
+	echo "Testkonten und Passwort: siehe Kommentar oben in install.php
+";
+	exit;
+}
 ?>
 <!DOCTYPE html>
 <html lang="de">
@@ -416,6 +459,9 @@ foreach ($tabellen as $tabelle) {
 <body>
 <h1>Installation erfolgreich</h1>
 <p>Datenbank <strong><?= htmlspecialchars(DB_NAME) ?></strong> wurde mit allen Tabellen angelegt.</p>
+<?php if ($konfigAngelegt): ?>
+<p><code>config/config.php</code> wurde automatisch aus <code>config.example.php</code> angelegt.</p>
+<?php endif; ?>
 <table border="1" cellpadding="6">
 	<tr><th>Tabelle</th><th>Datensätze</th></tr>
 	<?php foreach ($ergebnis as $tabelle => $anzahl): ?>
@@ -424,5 +470,6 @@ foreach ($tabellen as $tabelle) {
 </table>
 <p>Testkonten: siehe Kommentar oben in install.php · Passwort: <code><?= htmlspecialchars(DEMO_PASSWORT) ?></code></p>
 <p><strong>Bitte install.php jetzt löschen oder umbenennen.</strong></p>
+<p><a href="public/login.php">→ Zur Anmeldung</a></p>
 </body>
 </html>
