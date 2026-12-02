@@ -26,9 +26,10 @@ Neu in 0.9.0
   (neue Tabelle ticket_gelesen, Testdaten gelten als gelesen)
 - Impressum und Datenschutz (fiktive Firmendaten)
 - Benutzerhandbuch: docs/Benutzerhandbuch.md
+- Doku aktualisiert: database/*.sql, ER-Diagramm (svg/png), Datenbank-Handbuch (PDF, DE-FA),
+  Anforderungen.md – jetzt 9 Tabellen
 
 Offen
 -----
-- database/*.sql um Tabelle ticket_gelesen ergänzen (install.php ist aktuell)
 - Automatische Löschung: login_attempts 30 Tage, activity_log 90 Tage
 - Pull Request elhameh → main
