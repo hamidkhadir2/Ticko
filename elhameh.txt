@@ -33,6 +33,8 @@ Neu in 0.9.0
 - SEO für internes System: noindex, robots.txt, Meta-Description · eigene 404-Seite
 - Leistung: CSS/JS mit Versionsnummer (kein Strg+F5 mehr), .htaccess (Cache, gzip),
   Animationen per transform, IT-Queue-Zähler in einer Abfrage, CSS bereinigt
+- Prüfwerkzeuge in tests/werkzeuge (Gesamtcheck aller Rollen, Accessibility-Baum, Überlauf,
+  Core Web Vitals, CSS-Regressionstest) · JMeter-Lasttest in tests/last
 - Datenschutz: automatische Bereinigung der Protokolle nach jeder Anmeldung
   (login_attempts 30 Tage · activity_log IP nach 90 Tagen anonym, Eintrag nach 365 Tagen gelöscht)
 

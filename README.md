@@ -40,6 +40,7 @@ then open `http://127.0.0.1:8000/login.php`.
 - `docs/Ticko_Datenbank-Handbuch_DE-FA.pdf` – database handbook (German/Persian), `docs/ER-Diagramm.png`
 - `docs/Anforderungen.md`, `docs/Projektphasen.md` – requirements and project phases
 - `tests/last/LIESMICH.md` – load test with Apache JMeter (profiles for 10 / 50 / 100 / 1000 users)
+- `tests/werkzeuge/LIESMICH.md` – automated checks: all pages & roles, accessibility tree, responsive overflow, Core Web Vitals, CSS regression
 
 ## Project structure
 
@@ -57,6 +58,7 @@ Ticko/
 ├── database/            schema.sql, seed.sql, ticko_install.sql (alternative to install.php)
 ├── docs/                User guide, requirements, ER diagram, database handbook
 ├── tests/last/          JMeter load test
+├── tests/werkzeuge/     Automated checks (Python + Node, no dependencies)
 └── install.php          One-step installation (config + database + demo data)
 ```
 
