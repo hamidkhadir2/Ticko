@@ -39,3 +39,32 @@ then open `http://127.0.0.1:8000/login.php`.
 - `docs/Benutzerhandbuch.md` – user guide: what each role (employee, IT support, admin) can do
 - `docs/Ticko_Datenbank-Handbuch_DE-FA.pdf` – database handbook (German/Persian), `docs/ER-Diagramm.png`
 - `docs/Anforderungen.md`, `docs/Projektphasen.md` – requirements and project phases
+- `tests/last/LIESMICH.md` – load test with Apache JMeter (profiles for 10 / 50 / 100 / 1000 users)
+
+## Project structure
+
+```
+Ticko/
+├── public/              Web root – the only folder the web server exposes
+│   ├── *.php            Pages (login, dashboard, queue, ticket, admin, legal, 404)
+│   ├── css/ js/ fonts/ img/
+│   ├── .htaccess        Apache: caching, gzip, custom 404
+│   └── robots.txt       Internal system – not indexed
+├── includes/            Shared page parts: header, navigation, footer
+├── src/                 Application logic: bootstrap, DB (PDO), auth, CSRF, helpers,
+│                        unread counters, log retention
+├── config/              config.example.php (template) – config.php is created by install.php, never committed
+├── database/            schema.sql, seed.sql, ticko_install.sql (alternative to install.php)
+├── docs/                User guide, requirements, ER diagram, database handbook
+├── tests/last/          JMeter load test
+└── install.php          One-step installation (config + database + demo data)
+```
+
+## Security & quality (summary)
+
+- PDO prepared statements only, output escaped with `htmlspecialchars`, CSRF tokens on every form
+- Passwords: Argon2id, minimum 15 characters (NIST SP 800-63B); login lock after 5 failed attempts
+- Role checks on the server for every page; employees can only open their own tickets
+- Security headers (CSP without `unsafe-inline`, X-Frame-Options, nosniff, Referrer-Policy), `noindex`
+- WCAG 2.2 AA: keyboard, screen reader labels, contrast, reduced motion, pause animations
+- GDPR: no external services, automatic log retention (see `src/aufraeumen.php`), legal pages

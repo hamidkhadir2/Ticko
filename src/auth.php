@@ -78,6 +78,9 @@ function anmelden(string $email, string $passwort): bool
 	session_regenerate_id(true);
 	$_SESSION['user_id'] = (int) $benutzer['id'];
 	protokollieren((int) $benutzer['id'], 'login_success');
+
+	// Aufbewahrungsfristen durchsetzen: alte Protokolle löschen bzw. IP anonymisieren
+	logs_aufraeumen();
 	return true;
 }
 

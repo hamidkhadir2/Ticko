@@ -69,7 +69,7 @@ require __DIR__ . '/../includes/header.php';
 		<?= csrf_feld() ?>
 
 		<div class="field<?= isset($fehler['betreff']) ? ' has-error' : '' ?>">
-			<label for="betreff">Betreff *</label>
+			<label for="betreff">Betreff <span aria-hidden="true">*</span></label>
 			<input type="text" id="betreff" name="betreff" maxlength="150" required value="<?= e($werte['betreff']) ?>"
 			       placeholder="z. B. Drucker im 2. OG druckt nicht" aria-describedby="betreff-hinweis">
 			<span class="hint" id="betreff-hinweis"><?= e($fehler['betreff'] ?? 'Pflichtfeld · max. 150 Zeichen') ?></span>
@@ -77,7 +77,7 @@ require __DIR__ . '/../includes/header.php';
 
 		<div class="field-row">
 			<div class="field<?= isset($fehler['kategorie']) ? ' has-error' : '' ?>">
-				<label for="kategorie">Kategorie *</label>
+				<label for="kategorie">Kategorie <span aria-hidden="true">*</span></label>
 				<select id="kategorie" name="kategorie" required>
 					<?php foreach ($kategorien as $k): ?>
 						<option value="<?= (int) $k['id'] ?>"<?= (int) $k['id'] === $werte['kategorie'] ? ' selected' : '' ?>><?= e($k['name']) ?></option>
@@ -85,7 +85,7 @@ require __DIR__ . '/../includes/header.php';
 				</select>
 			</div>
 			<div class="field<?= isset($fehler['prioritaet']) ? ' has-error' : '' ?>">
-				<label for="prioritaet">Priorität *</label>
+				<label for="prioritaet">Priorität <span aria-hidden="true">*</span></label>
 				<select id="prioritaet" name="prioritaet" required>
 					<?php foreach (PRIORITAET_LABEL as $wert => $text): ?>
 						<option value="<?= e($wert) ?>"<?= $wert === $werte['prioritaet'] ? ' selected' : '' ?>><?= e($text) ?></option>
@@ -95,7 +95,7 @@ require __DIR__ . '/../includes/header.php';
 		</div>
 
 		<div class="field<?= isset($fehler['beschreibung']) ? ' has-error' : '' ?>">
-			<label for="beschreibung">Beschreibung *</label>
+			<label for="beschreibung">Beschreibung <span aria-hidden="true">*</span></label>
 			<textarea id="beschreibung" name="beschreibung" maxlength="5000" required data-zaehler="beschreibung-zaehler"
 			          placeholder="Was ist passiert? Seit wann? Was hast du schon versucht?" aria-describedby="beschreibung-fehler beschreibung-zaehler"><?= e($werte['beschreibung']) ?></textarea>
 			<?php if (isset($fehler['beschreibung'])): ?><span class="hint" id="beschreibung-fehler"><?= e($fehler['beschreibung']) ?></span><?php endif; ?>

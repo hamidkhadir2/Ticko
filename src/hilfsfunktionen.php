@@ -5,6 +5,14 @@ declare(strict_types=1);
  * Ticko – kleine Hilfsfunktionen für die Ausgabe
  */
 
+// Adresse einer statischen Datei mit Versionsnummer (Änderungszeitpunkt).
+// So darf der Browser CSS/JS lange cachen und lädt sie trotzdem neu, sobald sie sich ändern.
+function asset_url(string $pfad): string
+{
+	$datei = __DIR__ . '/../public/' . $pfad;
+	return $pfad . '?v=' . (is_file($datei) ? filemtime($datei) : 0);
+}
+
 // Sichere Ausgabe gegen XSS (S3)
 function e(?string $text): string
 {

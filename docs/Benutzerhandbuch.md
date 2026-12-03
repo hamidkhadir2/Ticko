@@ -147,4 +147,6 @@ Nach `install.php?mode=install` stehen Testkonten bereit: ein Admin, zwei IT-Sup
 
 ## 9. Rechtliches
 
-Impressum und Datenschutzerklärung sind über den Footer jeder Seite erreichbar – auch ohne Anmeldung. Die Firmenangaben dort sind fiktive Beispieldaten (Ausbildungsprojekt).
+Impressum und Datenschutzerklärung sind über den Footer jeder Seite erreichbar – auch ohne Anmeldung.
+
+Protokolle werden automatisch bereinigt (nach jeder erfolgreichen Anmeldung): Anmeldeversuche nach 30 Tagen gelöscht, im Sicherheitsprotokoll die IP-Adresse nach 90 Tagen anonymisiert und der Eintrag nach 365 Tagen gelöscht. Die Fristen stehen in `config/config.php`. Die Firmenangaben dort sind fiktive Beispieldaten (Ausbildungsprojekt).

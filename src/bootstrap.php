@@ -29,6 +29,7 @@ require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/csrf.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/ungelesen.php';
+require_once __DIR__ . '/aufraeumen.php';
 
 // Fehler nie im Browser anzeigen, nur protokollieren (S10)
 ini_set('display_errors', '0');
@@ -39,5 +40,6 @@ header("Content-Security-Policy: default-src 'self'; object-src 'none'; frame-an
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: strict-origin-when-cross-origin');
 header('X-Frame-Options: DENY');
+header('X-Robots-Tag: noindex, nofollow');   // internes System: nicht indexieren
 
 session_starten();

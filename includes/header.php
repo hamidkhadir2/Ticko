@@ -32,11 +32,20 @@ if (isset(ROLLE_LABEL[$rolle])) {
 <html lang="de">
 <head>
 	<meta charset="utf-8">
+	<?php if (($basisHref ?? '') !== ''): ?>
+	<base href="<?= e($basisHref) ?>">
+	<?php endif; ?>
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title><?= e($seitenTitel) ?> · Ticko</title>
+	<!-- Internes System: nicht in Suchmaschinen aufnehmen (zusätzlich X-Robots-Tag und robots.txt) -->
+	<meta name="robots" content="noindex, nofollow">
+	<meta name="description" content="Ticko – internes IT-Ticketsystem: IT-Störungen melden, verfolgen und bearbeiten.">
+	<meta name="theme-color" content="#052C66">
 	<link rel="icon" href="img/logo.svg" type="image/svg+xml">
-	<link rel="stylesheet" href="css/style.css">
-	<script src="js/app.js" defer></script>
+	<!-- Hauptschrift früh laden, damit der Text nicht erst in einer Ersatzschrift erscheint -->
+	<link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+	<link rel="stylesheet" href="<?= e(asset_url('css/style.css')) ?>">
+	<script src="<?= e(asset_url('js/app.js')) ?>" defer></script>
 </head>
 <body class="<?= e(implode(' ', $koerperKlassen)) ?>">
 <a class="skip-link" href="#inhalt">Zum Inhalt springen</a>

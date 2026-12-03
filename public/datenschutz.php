@@ -77,7 +77,8 @@ require __DIR__ . '/../includes/header.php';
 		<ul>
 			<li>Benutzerkonten: für die Dauer des Beschäftigungsverhältnisses; danach wird das Konto deaktiviert und gelöscht.</li>
 			<li>Tickets, Kommentare und Verlauf: solange sie für die IT-Betreuung benötigt werden, höchstens 3 Jahre nach Abschluss des Tickets.</li>
-			<li>Anmeldeversuche und Sicherheitsprotokoll: vorgesehen sind 30 bzw. 90 Tage. <em>Hinweis zum Projektstand: eine automatische Löschung ist noch nicht umgesetzt.</em></li>
+			<li>Anmeldeversuche: werden nach <?= (int) frist('LOGIN_LOG_TAGE', 30) ?> Tagen automatisch gelöscht. Für die Sperre nach Fehlversuchen werden nur die letzten <?= (int) LOGIN_SPERRE_MINUTEN ?> Minuten benötigt.</li>
+			<li>Sicherheitsprotokoll: Die IP-Adresse wird nach <?= (int) frist('IP_ANONYM_TAGE', 90) ?> Tagen automatisch unkenntlich gemacht, der Eintrag selbst nach <?= (int) frist('AKTIVITAET_LOG_TAGE', 365) ?> Tagen gelöscht. Die längere Frist dient der Aufklärung von Sicherheitsvorfällen, die oft erst spät bemerkt werden (Art. 5 Abs. 2 und Art. 32 DSGVO).</li>
 		</ul>
 
 		<h2 id="sicherheit">7. Sicherheit</h2>

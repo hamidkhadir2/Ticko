@@ -120,7 +120,7 @@ require __DIR__ . '/../includes/header.php';
 											<option value="<?= e($wert) ?>"<?= $wert === $u['rolle'] ? ' selected' : '' ?>><?= e($text) ?></option>
 										<?php endforeach; ?>
 									</select>
-									<button type="submit" class="btn btn-secondary btn-small" name="aktion" value="rolle">Ändern</button>
+									<button type="submit" class="btn btn-secondary btn-small" name="aktion" value="rolle">Ändern<span class="sr-only">: Rolle von <?= e($u['name']) ?></span></button>
 								</form>
 							<?php endif; ?>
 						</td>
@@ -129,7 +129,7 @@ require __DIR__ . '/../includes/header.php';
 								<form action="admin_benutzer.php" method="post"<?= (int) $u['is_active'] === 1 ? ' data-bestaetigen="' . e($u['name']) . ' wirklich deaktivieren?"' : '' ?>>
 									<?= csrf_feld() ?>
 									<input type="hidden" name="user_id" value="<?= (int) $u['id'] ?>">
-									<button type="submit" class="btn btn-secondary btn-small" name="aktion" value="status"><?= (int) $u['is_active'] === 1 ? 'Deaktivieren' : 'Aktivieren' ?></button>
+									<button type="submit" class="btn btn-secondary btn-small" name="aktion" value="status"><?= (int) $u['is_active'] === 1 ? 'Deaktivieren' : 'Aktivieren' ?><span class="sr-only">: <?= e($u['name']) ?></span></button>
 								</form>
 							<?php endif; ?>
 						</td>
@@ -143,17 +143,17 @@ require __DIR__ . '/../includes/header.php';
 			<h2 class="panel-titel">Benutzer anlegen</h2>
 			<?= csrf_feld() ?>
 			<div class="field<?= isset($fehler['name']) ? ' has-error' : '' ?>">
-				<label for="name">Name *</label>
+				<label for="name">Name <span aria-hidden="true">*</span></label>
 				<input type="text" id="name" name="name" maxlength="100" required autocomplete="off" value="<?= e($werte['name']) ?>" aria-describedby="name-h">
 				<span class="hint" id="name-h"><?= e($fehler['name'] ?? '') ?></span>
 			</div>
 			<div class="field<?= isset($fehler['email']) ? ' has-error' : '' ?>">
-				<label for="mail">E-Mail *</label>
+				<label for="mail">E-Mail <span aria-hidden="true">*</span></label>
 				<input type="email" id="mail" name="email" maxlength="255" required autocomplete="off" placeholder="name@ticko.local" value="<?= e($werte['email']) ?>" aria-describedby="mail-h">
 				<span class="hint" id="mail-h"><?= e($fehler['email'] ?? '') ?></span>
 			</div>
 			<div class="field<?= isset($fehler['rolle']) ? ' has-error' : '' ?>">
-				<label for="rolle">Rolle *</label>
+				<label for="rolle">Rolle <span aria-hidden="true">*</span></label>
 				<select id="rolle" name="rolle">
 					<?php foreach (ROLLE_LABEL as $wert => $text): ?>
 						<option value="<?= e($wert) ?>"<?= $wert === $werte['rolle'] ? ' selected' : '' ?>><?= e($text) ?></option>
@@ -161,7 +161,7 @@ require __DIR__ . '/../includes/header.php';
 				</select>
 			</div>
 			<div class="field<?= isset($fehler['start']) ? ' has-error' : '' ?>">
-				<label for="start">Startpasswort *</label>
+				<label for="start">Startpasswort <span aria-hidden="true">*</span></label>
 				<input type="text" id="start" name="startpasswort" minlength="15" maxlength="64" required autocomplete="off" aria-describedby="start-h">
 				<span class="hint" id="start-h"><?= e($fehler['start'] ?? 'Mind. 15 Zeichen. Muss beim ersten Login geändert werden.') ?></span>
 			</div>

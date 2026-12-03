@@ -139,17 +139,69 @@ document.addEventListener('DOMContentLoaded', () => {
 		});
 	}
 
-	// 5) Erfolgsmeldung (grün) nach 2 Sekunden ausblenden und entfernen; Fehlermeldungen bleiben stehen
+	// 5) Erfolgsmeldung (grün) nach 2 Sekunden ausblenden; Fehlermeldungen bleiben stehen.
+	//    WCAG 2.2.1: Zeit hält an, solange Maus oder Tastaturfokus auf der Meldung liegen; ✕ schließt sofort.
 	document.querySelectorAll('.alert-success').forEach((hinweis) => {
-		window.setTimeout(() => {
+		const entfernen = () => {
 			if (wenigBewegung) {
 				hinweis.remove();
 				return;
 			}
 			hinweis.classList.add('ausblenden');
 			hinweis.addEventListener('transitionend', () => hinweis.remove(), { once: true });
-		}, 2000);
+		};
+
+		const schliessen = document.createElement('button');
+		schliessen.type = 'button';
+		schliessen.className = 'alert-schliessen';
+		schliessen.setAttribute('aria-label', 'Meldung schließen');
+		schliessen.textContent = '✕';
+		schliessen.addEventListener('click', entfernen);
+		hinweis.appendChild(schliessen);
+
+		let timer = window.setTimeout(entfernen, 2000);
+		const anhalten = () => window.clearTimeout(timer);
+		const weiter = () => {
+			window.clearTimeout(timer);
+			if (!hinweis.matches(':hover') && !hinweis.contains(document.activeElement)) {
+				timer = window.setTimeout(entfernen, 2000);
+			}
+		};
+		hinweis.addEventListener('mouseenter', anhalten);
+		hinweis.addEventListener('focusin', anhalten);
+		hinweis.addEventListener('mouseleave', weiter);
+		hinweis.addEventListener('focusout', () => window.setTimeout(weiter, 0));
 	});
+
+	// WCAG 2.2.2: Schalter „Animationen anhalten“ im Footer; Wahl wird im Browser gespeichert
+	const schalter = document.querySelector('.bewegung-schalter');
+	if (schalter) {
+		const setzen = (aus) => {
+			document.documentElement.classList.toggle('bewegung-aus', aus);
+			schalter.setAttribute('aria-pressed', String(aus));
+			schalter.textContent = aus ? 'Animationen fortsetzen' : 'Animationen anhalten';
+		};
+		let gespeichert = false;
+		try {
+			gespeichert = window.localStorage.getItem('ticko-bewegung') === 'aus';
+		} catch (fehler) {
+			gespeichert = false;   // Speicher gesperrt (privates Fenster) – Standard: Animationen an
+		}
+		setzen(gespeichert);
+		// Platz war schon reserviert (kein Layout-Sprung) – jetzt sichtbar und bedienbar machen
+		schalter.classList.remove('noch-unsichtbar');
+		schalter.removeAttribute('tabindex');
+		document.querySelector('.bewegung-trenner')?.classList.remove('noch-unsichtbar');
+		schalter.addEventListener('click', () => {
+			const aus = !document.documentElement.classList.contains('bewegung-aus');
+			setzen(aus);
+			try {
+				window.localStorage.setItem('ticko-bewegung', aus ? 'aus' : 'an');
+			} catch (fehler) {
+				// nur für diese Seite wirksam
+			}
+		});
+	}
 
 	// 6) Sofortfilter: Tabelle filtert schon beim Tippen (Absenden sucht weiterhin serverseitig)
 	document.querySelectorAll('input[data-sofortfilter]').forEach((feld) => {
