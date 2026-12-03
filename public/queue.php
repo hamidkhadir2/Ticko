@@ -48,12 +48,14 @@ if (!is_string($filter) || !array_key_exists($filter, $filterListe)) {
 }
 $suche = is_string($_GET['q'] ?? null) ? trim($_GET['q']) : '';
 
-// Anzahl je Filter
-$anzahl = [];
+// Anzahl je Filter – alle sechs Zahlen in EINER Abfrage statt sechs einzelnen.
+// Bedingungen und Spaltennamen stammen nur aus der Weißliste oben, nie aus Benutzereingaben.
+$spalten = [];
 foreach ($filterListe as $wert => [, $bedingung]) {
-	$parameter = str_contains($bedingung, ':uid') ? [':uid' => $benutzer['id']] : [];
-	$anzahl[$wert] = (int) sql("SELECT COUNT(*) FROM tickets t WHERE $bedingung", $parameter)->fetchColumn();
+	$spalten[] = "SUM(CASE WHEN $bedingung THEN 1 ELSE 0 END) AS `$wert`";
 }
+$zeile = sql('SELECT ' . implode(', ', $spalten) . ' FROM tickets t', [':uid' => $benutzer['id']])->fetch();
+$anzahl = array_map('intval', $zeile ?: array_fill_keys(array_keys($filterListe), 0));
 
 $bedingung = $filterListe[$filter][1];
 $werte = str_contains($bedingung, ':uid') ? [':uid' => $benutzer['id']] : [];
@@ -90,7 +92,7 @@ require __DIR__ . '/../includes/header.php';
 
 	<ul class="tabs" aria-label="Filter">
 		<?php foreach ($filterListe as $wert => [$text]): ?>
-			<li><a href="?filter=<?= e($wert) ?>"<?= $filter === $wert ? ' aria-current="true"' : '' ?>><?= e($text) ?><span class="count">(<?= $anzahl[$wert] ?>)</span></a></li>
+			<li><a href="?filter=<?= e($wert) ?>"<?= $filter === $wert ? ' aria-current="true"' : '' ?>><?= e($text) ?> <span class="count">(<?= $anzahl[$wert] ?>)</span></a></li>
 		<?php endforeach; ?>
 	</ul>
 
@@ -115,7 +117,7 @@ require __DIR__ . '/../includes/header.php';
 							<form action="queue.php" method="post">
 								<?= csrf_feld() ?>
 								<input type="hidden" name="ticket_id" value="<?= (int) $t['id'] ?>">
-								<button type="submit" class="btn btn-small btn-zuweisen" data-laedt-text="Wird zugewiesen …"><?= icon('zuweisen') ?><span>Mir zuweisen</span></button>
+								<button type="submit" class="btn btn-small btn-zuweisen" data-laedt-text="Wird zugewiesen …"><?= icon('zuweisen') ?><span>Mir zuweisen</span><span class="sr-only">: Ticket #<?= (int) $t['id'] ?></span></button>
 							</form>
 						<?php endif; ?>
 					</td>

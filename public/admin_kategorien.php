@@ -92,12 +92,12 @@ require __DIR__ . '/../includes/header.php';
 						<td class="muted"><?= e($k['description']) ?></td>
 						<td><?= (int) $k['anzahl'] ?></td>
 						<td class="nowrap">
-							<a class="btn btn-secondary btn-small" href="?bearbeiten=<?= (int) $k['id'] ?>">Bearbeiten</a>
+							<a class="btn btn-secondary btn-small" href="?bearbeiten=<?= (int) $k['id'] ?>">Bearbeiten<span class="sr-only">: <?= e($k['name']) ?></span></a>
 							<?php if ((int) $k['anzahl'] === 0): ?>
 								<form action="admin_kategorien.php" method="post" class="inline" data-bestaetigen="Kategorie <?= e($k['name']) ?> wirklich löschen?">
 									<?= csrf_feld() ?>
 									<input type="hidden" name="kategorie_id" value="<?= (int) $k['id'] ?>">
-									<button type="submit" class="btn btn-danger btn-small" name="aktion" value="loeschen">Löschen</button>
+									<button type="submit" class="btn btn-danger btn-small" name="aktion" value="loeschen">Löschen<span class="sr-only">: <?= e($k['name']) ?></span></button>
 								</form>
 							<?php else: ?>
 								<span class="muted small">nicht löschbar</span>
@@ -114,7 +114,7 @@ require __DIR__ . '/../includes/header.php';
 			<?= csrf_feld() ?>
 			<?php if ($bearbeitenId): ?><input type="hidden" name="kategorie_id" value="<?= (int) $bearbeitenId ?>"><?php endif; ?>
 			<div class="field<?= isset($fehler['name']) ? ' has-error' : '' ?>">
-				<label for="kname">Name *</label>
+				<label for="kname">Name <span aria-hidden="true">*</span></label>
 				<input type="text" id="kname" name="name" maxlength="100" required value="<?= e($werte['name']) ?>" aria-describedby="kname-h">
 				<span class="hint" id="kname-h"><?= e($fehler['name'] ?? '') ?></span>
 			</div>
