@@ -1,0 +1,3 @@
+# Ticko ist ein internes IT-Ticketsystem – nicht von Suchmaschinen erfassen.
+User-agent: *
+Disallow: /

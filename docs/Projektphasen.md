@@ -37,7 +37,7 @@ Die Phasen folgen dem Software-Lebenszyklus (Analyse → Entwurf → Implementie
 
 ### Phase 2: Entwurf · 25.–26.11.
 
-- ER-Diagramm (8 Tabellen, 3NF) und SQL-Skript schema.sql + seed.sql
+- ER-Diagramm (8 Tabellen, 3NF) und SQL-Skript schema.sql + seed.sql *(Stand 0.9.0: 9 Tabellen, ticket_gelesen ergänzt)*
 - Zustandsdiagramm der Tickets (Open → In Progress → Waiting → Resolved → Closed)
 - Berechtigungsmatrix Rolle × Seite × Aktion
 - Sitemap und Wireframes der 8 Seiten (Graustufen, echte Inhalte)
