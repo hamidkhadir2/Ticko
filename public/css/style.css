@@ -173,6 +173,17 @@ table.data tr:last-child td { border-bottom: 0; }
 .tabs a[aria-current="true"] { background: var(--color-bg-primary-subtle); border-color: var(--color-bg-primary); color: var(--color-text-link); }
 .tabs .count { opacity: .8; }
 
+/* Seitennavigation unter langen Tabellen */
+.blaettern { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-md); flex-wrap: wrap; margin-top: var(--spacing-md); }
+.blaettern-info { margin: 0; color: var(--color-text-secondary); font-size: .875rem; }
+.blaettern ul { display: flex; gap: var(--spacing-xs); flex-wrap: wrap; list-style: none; margin: 0; padding: 0; }
+.blaettern a, .blaettern .aus, .blaettern .luecke { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 36px; min-height: 36px; padding: 0 10px; border-radius: var(--radius-sm); font-size: .875rem; }
+.blaettern a { border: 1px solid var(--color-border-default); background: var(--color-bg-surface); color: var(--color-text-link); text-decoration: none; }
+.blaettern a:hover { border-color: var(--color-bg-primary); background: var(--color-bg-primary-subtle); }
+.blaettern a[aria-current="page"] { background: var(--color-bg-primary); border-color: var(--color-bg-primary); color: var(--color-text-on-primary); font-weight: 600; }
+.blaettern .aus { border: 1px solid var(--color-border-default); color: var(--color-text-secondary); opacity: .55; }
+.blaettern .luecke { min-width: 20px; padding: 0; color: var(--color-text-secondary); }
+
 /* ---------- Ticket-Verlauf (Chat) ----------
    Mitarbeiter = weiß, grauer Rand · IT-Antwort = hellblau, blauer Rand
    Interne Notiz = gelb, gestrichelt · System = schmale graue Zeile */
@@ -614,22 +625,22 @@ img.avatar { width: 40px; height: 40px; padding: 0; background: none; object-fit
 }
 
 /* Verwaltungsseiten (Tabelle + Formular-Panel nebeneinander, Panel feste 300 px) */
-.grid-detail:has(> .card-table) { grid-template-columns: minmax(0, 1fr) 300px; }
-.grid-detail:has(> .card-table) table.data th,
-.grid-detail:has(> .card-table) table.data td { padding-left: 14px; padding-right: 14px; }
+.grid-detail:has(.card-table) { grid-template-columns: minmax(0, 1fr) 300px; }
+.grid-detail:has(.card-table) table.data th,
+.grid-detail:has(.card-table) table.data td { padding-left: 14px; padding-right: 14px; }
 .name-zeile { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .zelle-aktion { text-align: right; white-space: nowrap; }
 /* Erst wenn es wirklich zu eng wird: Panel unter die Tabelle, Felder nebeneinander */
 @media (max-width: 1200px) {
-  .grid-detail:has(> .card-table) { grid-template-columns: minmax(0, 1fr); }
-  .grid-detail:has(> .card-table) > .panel {
+  .grid-detail:has(.card-table) { grid-template-columns: minmax(0, 1fr); }
+  .grid-detail:has(.card-table) > .panel {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     column-gap: var(--spacing-md); align-items: start;
   }
-  .grid-detail:has(> .card-table) > .panel > .panel-titel,
-  .grid-detail:has(> .card-table) > .panel > .form-actions,
-  .grid-detail:has(> .card-table) > .panel > p { grid-column: 1 / -1; }
-  .grid-detail:has(> .card-table) > .panel > .btn { grid-column: 1 / -1; justify-self: start; width: auto; min-width: 200px; }
+  .grid-detail:has(.card-table) > .panel > .panel-titel,
+  .grid-detail:has(.card-table) > .panel > .form-actions,
+  .grid-detail:has(.card-table) > .panel > p { grid-column: 1 / -1; }
+  .grid-detail:has(.card-table) > .panel > .btn { grid-column: 1 / -1; justify-self: start; width: auto; min-width: 200px; }
 }
 
 /* Erfolgsmeldung blendet nach dem Anzeigen aus (JS setzt die Klasse) */
@@ -910,3 +921,6 @@ body.auth-seite .footer .bewegung-schalter { color: #FFFFFF; }
 
 /* Footer-Links als eigener Navigationsbereich, aber im Textfluss */
 .footer-links { display: inline; }
+
+/* Tabellen-Spalte (Tabelle + Seitennavigation) neben einem Formular */
+.tabelle-spalte { min-width: 0; }

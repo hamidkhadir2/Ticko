@@ -77,10 +77,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 	}
 }
 
+// Suche nach Name oder E-Mail, seitenweise Anzeige
+$suche = is_string($_GET['q'] ?? null) ? trim($_GET['q']) : '';
+$basis = 'FROM users u JOIN roles r ON r.id = u.role_id';
+$suchWerte = [];
+if ($suche !== '') {
+	$basis .= ' WHERE (u.name LIKE :suche OR u.email LIKE :suche2)';
+	$suchWerte[':suche'] = $suchWerte[':suche2'] = '%' . $suche . '%';
+}
+$seiten = seiten_daten((int) sql("SELECT COUNT(*) $basis", $suchWerte)->fetchColumn());
 $liste = sql(
-	'SELECT u.id, u.name, u.email, u.is_active, u.must_change_password, r.name AS rolle
-	 FROM users u JOIN roles r ON r.id = u.role_id
-	 ORDER BY u.is_active DESC, u.name'
+	"SELECT u.id, u.name, u.email, u.is_active, u.must_change_password, r.name AS rolle
+	 $basis
+	 ORDER BY u.is_active DESC, u.name, u.id" . sql_limit($seiten),
+	$suchWerte
 )->fetchAll();
 
 $seitenTitel = 'Benutzerverwaltung';
@@ -89,14 +99,25 @@ require __DIR__ . '/../includes/header.php';
 ?>
 <div class="container">
 	<?= meldung_ausgeben() ?>
-	<div class="page-head"><h1>Benutzerverwaltung</h1></div>
+	<div class="page-head">
+		<h1>Benutzerverwaltung</h1>
+		<form class="inline-form" action="admin_benutzer.php" method="get" role="search">
+			<label class="sr-only" for="q">Benutzer durchsuchen</label>
+			<input class="search" type="search" id="q" name="q" value="<?= e($suche) ?>" placeholder="Name oder E-Mail …" maxlength="100" data-sofortfilter="Benutzer" autocomplete="off">
+			<button class="btn btn-secondary btn-small" type="submit">Suchen</button>
+		</form>
+	</div>
 
 	<div class="grid-detail">
+		<div class="tabelle-spalte">
 		<div class="card card-table table-wrap">
 			<table class="data">
 				<caption class="sr-only">Alle Benutzer</caption>
 				<thead><tr><th scope="col">Name · Status</th><th scope="col">Rolle</th><th scope="col"><span class="sr-only">Aktion</span></th></tr></thead>
 				<tbody>
+				<?php if ($liste === []): ?>
+					<tr><td colspan="3" class="cell-empty">Keine Benutzer zu „<?= e($suche) ?>“ gefunden.</td></tr>
+				<?php endif; ?>
 				<?php foreach ($liste as $u): $eigenes = (int) $u['id'] === $benutzer['id']; ?>
 					<tr>
 						<td>
@@ -137,6 +158,8 @@ require __DIR__ . '/../includes/header.php';
 				<?php endforeach; ?>
 				</tbody>
 			</table>
+		</div>
+		<?= blaettern($seiten, ['q' => $suche]) ?>
 		</div>
 
 		<form class="card panel" action="admin_benutzer.php" method="post" novalidate>

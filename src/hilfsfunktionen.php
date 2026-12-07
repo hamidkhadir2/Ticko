@@ -153,3 +153,62 @@ function laenge(string $text): int
 {
 	return mb_strlen($text, 'UTF-8');
 }
+
+// ---------- Seitenweise Anzeige (Pagination) für lange Tabellen ----------
+const PRO_SEITE = 10;
+
+// Seite aus ?seite= lesen und auf 1 … letzte Seite begrenzen (ungültige Werte → Seite 1)
+function seiten_daten(int $treffer, int $proSeite = PRO_SEITE): array
+{
+	$seiten = max(1, (int) ceil($treffer / $proSeite));
+	$seite = filter_var($_GET['seite'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+	$seite = min($seite === false ? 1 : $seite, $seiten);
+	return ['seite' => $seite, 'seiten' => $seiten, 'treffer' => $treffer, 'pro_seite' => $proSeite, 'offset' => ($seite - 1) * $proSeite];
+}
+
+// LIMIT/OFFSET als Ganzzahlen – kommen nie direkt aus Benutzereingaben (S1)
+function sql_limit(array $s): string
+{
+	return ' LIMIT ' . (int) $s['pro_seite'] . ' OFFSET ' . (int) $s['offset'];
+}
+
+// Seitennavigation; erscheint nur, wenn es mehr als eine Seite gibt.
+// $parameter = übrige GET-Werte (Filter, Suche), damit sie beim Blättern erhalten bleiben.
+function blaettern(array $s, array $parameter = []): string
+{
+	if ($s['seiten'] <= 1) {
+		return '';
+	}
+	$parameter = array_filter($parameter, static fn($wert) => $wert !== '' && $wert !== null);
+	$link = static fn(int $n): string => '?' . e(http_build_query($parameter + ['seite' => $n]));
+	$seite = $s['seite'];
+	$letzte = $s['seiten'];
+
+	// Erste, letzte und die Nachbarn der aktuellen Seite; dazwischen „…“
+	$nummern = array_unique([1, $seite - 1, $seite, $seite + 1, $letzte]);
+	$nummern = array_values(array_filter($nummern, static fn(int $n) => $n >= 1 && $n <= $letzte));
+	sort($nummern);
+
+	$von = $s['offset'] + 1;
+	$bis = min($s['offset'] + $s['pro_seite'], $s['treffer']);
+	$html = '<nav class="blaettern" aria-label="Seiten">'
+		. '<p class="blaettern-info">' . $von . '–' . $bis . ' von ' . $s['treffer'] . '</p><ul>';
+
+	$html .= $seite > 1
+		? '<li><a href="' . $link($seite - 1) . '" rel="prev"><span aria-hidden="true">‹</span> Zurück</a></li>'
+		: '<li><span class="aus" aria-hidden="true">‹ Zurück</span></li>';
+	$vorher = 0;
+	foreach ($nummern as $n) {
+		if ($n - $vorher > 1) {
+			$html .= '<li><span class="luecke" aria-hidden="true">…</span></li>';
+		}
+		$html .= $n === $seite
+			? '<li><a href="' . $link($n) . '" aria-current="page"><span class="sr-only">Seite </span>' . $n . '</a></li>'
+			: '<li><a href="' . $link($n) . '"><span class="sr-only">Seite </span>' . $n . '</a></li>';
+		$vorher = $n;
+	}
+	$html .= $seite < $letzte
+		? '<li><a href="' . $link($seite + 1) . '" rel="next">Weiter <span aria-hidden="true">›</span></a></li>'
+		: '<li><span class="aus" aria-hidden="true">Weiter ›</span></li>';
+	return $html . '</ul></nav>';
+}
