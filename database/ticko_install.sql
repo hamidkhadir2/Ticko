@@ -9,6 +9,8 @@
 CREATE DATABASE IF NOT EXISTS ticko
   CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE ticko;
+-- Zeichensatz festlegen: sonst liest z. B. der mysql-Client unter Windows Umlaute falsch
+SET NAMES utf8mb4;
 
 SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS ticket_gelesen, activity_log, login_attempts, ticket_history,
@@ -163,6 +165,8 @@ CREATE TABLE ticket_gelesen (
 -- Nur für lokale Entwicklung – Passwörter in Produktion nie so verwenden!
 -- =====================================================================
 USE ticko;
+-- Zeichensatz festlegen: sonst liest z. B. der mysql-Client unter Windows Umlaute falsch
+SET NAMES utf8mb4;
 
 INSERT INTO roles (id, name) VALUES
   (1, 'employee'), (2, 'support'), (3, 'admin');

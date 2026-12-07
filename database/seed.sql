@@ -8,6 +8,8 @@
 -- Nur für lokale Entwicklung – Passwörter in Produktion nie so verwenden!
 -- =====================================================================
 USE ticko;
+-- Zeichensatz festlegen: sonst liest z. B. der mysql-Client unter Windows Umlaute falsch
+SET NAMES utf8mb4;
 
 INSERT INTO roles (id, name) VALUES
   (1, 'employee'), (2, 'support'), (3, 'admin');
