@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>JMeter – Anleitung (Deutsch / Persisch)</title>
+<!-- Quelle der PDF docs/JMeter-Anleitung_DE-FA.pdf · Erzeugen: siehe Kommentar am Dateiende -->
+<style>
+  @page { size: A4; margin: 15mm 14mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; font-size: 10.5pt; line-height: 1.5; color: #172B4D; }
+  .fa { direction: rtl; text-align: right; font-family: Tahoma, "Segoe UI", sans-serif; font-size: 9.5pt; color: #42526E; margin: 2px 0 9px; }
+  .fa code, .fa b.ltr { direction: ltr; unicode-bidi: embed; }
+  h1 { font-size: 22pt; margin: 0 0 4px; color: #fff; }
+  h2 { font-size: 14pt; margin: 20px 0 4px; padding-bottom: 4px; border-bottom: 2px solid #0052CC; color: #052C66; break-after: avoid; }
+  h2 .nr { display: inline-flex; width: 26px; height: 26px; border-radius: 3px; background: #0052CC; color: #fff; align-items: center; justify-content: center; font-size: 11pt; margin-right: 6px; }
+  h3 { font-size: 11.5pt; margin: 12px 0 2px; color: #052C66; break-after: avoid; }
+  .kopf { background: linear-gradient(120deg, #052C66, #0747A6 60%, #0052CC); color: #fff; padding: 18px 20px; border-radius: 3px; margin-bottom: 14px; }
+  .kopf .unter { opacity: .92; } .kopf .fa { color: #DEEBFF; margin: 4px 0 0; }
+  code, pre { font-family: Consolas, "Courier New", monospace; }
+  code { background: #F4F5F7; padding: 0 4px; border-radius: 3px; font-size: 9.5pt; }
+  pre { background: #172B4D; color: #E6EDF7; padding: 8px 12px; border-radius: 3px; font-size: 9pt; white-space: pre-wrap; margin: 6px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 9.5pt; }
+  th { text-align: left; background: #EBECF0; color: #42526E; font-size: 8.5pt; text-transform: uppercase; letter-spacing: .03em; padding: 5px 7px; border: 1px solid #DFE1E6; }
+  td { padding: 5px 7px; border: 1px solid #DFE1E6; vertical-align: top; }
+  td .fa { margin: 1px 0 0; font-size: 8.8pt; }
+  tr { break-inside: avoid; }
+  figure { margin: 8px 0 12px; break-inside: avoid; }
+  figure img { width: 100%; border: 1px solid #DFE1E6; border-radius: 3px; display: block; }
+  figcaption { font-size: 8.8pt; color: #5E6C84; margin-top: 4px; }
+  figcaption .fa { font-size: 8.5pt; margin: 0; }
+  .schritte { counter-reset: s; list-style: none; padding: 0; margin: 6px 0; }
+  .schritte > li { counter-increment: s; position: relative; padding-left: 30px; margin-bottom: 7px; break-inside: avoid; }
+  .schritte > li::before { content: counter(s); position: absolute; left: 0; top: 1px; width: 21px; height: 21px; border-radius: 50%; background: #0052CC; color: #fff; font-size: 9pt; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .hinweis { border-left: 4px solid #0052CC; background: #DEEBFF; padding: 7px 11px; border-radius: 3px; margin: 8px 0; break-inside: avoid; }
+  .warnung { border-left: 4px solid #C9372C; background: #FFECEB; padding: 7px 11px; border-radius: 3px; margin: 8px 0; break-inside: avoid; }
+  .hinweis .fa, .warnung .fa { margin-bottom: 0; }
+  .diagramm { width: 100%; height: auto; margin: 6px 0 10px; }
+  .seitenumbruch { break-before: page; }
+  .zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .fuss { margin-top: 16px; font-size: 8pt; color: #5E6C84; border-top: 1px solid #DFE1E6; padding-top: 6px; }
+
+  /* nachgebildete JMeter-Fenster (vereinfacht) */
+  .maske { border: 1px solid #7A869A; border-radius: 3px; background: #F4F5F7; padding: 8px 10px 10px; margin: 6px 0 8px; font-size: 9.5pt; break-inside: avoid; }
+  .maske-titel { font-weight: 700; font-size: 11pt; color: #172B4D; border-bottom: 1px solid #C1C7D0; padding-bottom: 4px; margin-bottom: 6px; }
+  .maske .gruppe { font-size: 8.5pt; color: #42526E; font-weight: 700; margin: 8px 0 3px; border-bottom: 1px dashed #C1C7D0; }
+  .maske .feld { display: flex; align-items: center; gap: 6px; margin: 4px 0; flex-wrap: wrap; }
+  .maske label { color: #42526E; }
+  .maske label.rechts { margin-left: 10px; display: inline-flex; align-items: center; gap: 6px; }
+  .maske .ein { background: #fff; border: 1px solid #7A869A; border-radius: 2px; padding: 1px 7px; min-width: 180px; font-family: Consolas, monospace; font-size: 9pt; }
+  .maske .ein.klein { min-width: 60px; }
+  .maske .ein.leer { color: #7A869A; font-family: inherit; font-style: italic; }
+  .maske .box { color: #172B4D; margin-left: 6px; }
+  .maske .param { margin: 2px 0 4px; background: #fff; }
+  .maske .param th { font-size: 8pt; text-transform: none; }
+  .maske .param td { font-family: Consolas, monospace; font-size: 9pt; padding: 3px 7px; }
+  .maske .knoepfe { font-size: 8.5pt; color: #42526E; text-align: center; }
+  .mk-nr { display: inline-flex; width: 18px; height: 18px; border-radius: 50%; background: #0052CC; color: #fff; font-size: 8.5pt; font-weight: 700; align-items: center; justify-content: center; flex: none; }
+  table.felder td:first-child { white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<div class="kopf">
+  <h1>Apache JMeter – Lasttests Schritt für Schritt</h1>
+  <div class="unter">Anleitung am Beispiel Ticko · JMeter 5.6.3 · Stand 03.12.2026</div>
+  <p class="fa">آموزش قدم‌به‌قدم تست بار با Apache JMeter، با مثال پروژهٔ Ticko</p>
+</div>
+
+<h2><span class="nr">1</span>Was ist JMeter?</h2>
+<p>JMeter ist ein kostenloses Werkzeug der Apache Software Foundation. Es simuliert <b>viele gleichzeitige Nutzer</b>, die eine Webanwendung bedienen, und misst dabei, wie schnell der Server antwortet und ab wann Fehler auftreten.</p>
+<p class="fa">JMeter یک ابزار رایگان از بنیاد Apache است. <b>کاربرهای همزمان زیادی</b> را شبیه‌سازی می‌کند که با یک وب‌سایت کار می‌کنند، و اندازه می‌گیرد سرور چقدر سریع جواب می‌دهد و از کجا به بعد خطا پیش می‌آید.</p>
+<table>
+  <thead><tr><th>Frage</th><th>Werkzeug</th></tr></thead>
+  <tbody>
+    <tr><td>Wie schnell ist eine Seite für <b>einen</b> Nutzer?<div class="fa">یک صفحه برای <b>یک</b> کاربر چقدر سریع است؟</div></td><td>Lighthouse (in Chrome, F12)</td></tr>
+    <tr><td>Was passiert bei <b>50, 100, 1000 gleichzeitigen</b> Nutzern?<div class="fa">با <b>۵۰، ۱۰۰ یا ۱۰۰۰</b> کاربر همزمان چه می‌شود؟</div></td><td><b>JMeter</b></td></tr>
+  </tbody>
+</table>
+
+<h2><span class="nr">2</span>Starten</h2>
+<ol class="schritte">
+  <li>Windows-Taste drücken, <b>JMeter</b> tippen, <b>„Apache JMeter“</b> öffnen.
+    <div class="fa">کلید Win را بزنید، <b>JMeter</b> را تایپ کنید و <b>«Apache JMeter»</b> را باز کنید.</div></li>
+  <li><b>File → Open</b> → <code>Ticko\tests\last\ticko-last.jmx</code> wählen.
+    <div class="fa">از منوی <b>File → Open</b> فایل <code>ticko-last.jmx</code> را انتخاب کنید.</div></li>
+</ol>
+<figure>
+  <img src="bilder/jmeter-start.png" alt="JMeter-Oberfläche mit geöffnetem Ticko-Testplan">
+  <figcaption>Links der <b>Baum</b> (Bausteine des Tests), rechts die <b>Einstellungen</b> des gewählten Bausteins. Oben die Werkzeugleiste mit ▶ Start und ■ Stopp.
+    <div class="fa">سمت چپ <b>درخت</b> اجزای تست است و سمت راست <b>تنظیمات</b> جزء انتخاب‌شده. بالا نوار ابزار با ▶ شروع و ■ توقف.</div></figcaption>
+</figure>
+<div class="hinweis">Sieht man das Fenster nicht? Es liegt oft <b>hinter</b> anderen Fenstern – mit <b>Alt + Tab</b> oder über das Java-Symbol in der Taskleiste holen.
+  <div class="fa">پنجره را نمی‌بینید؟ معمولاً <b>پشت</b> پنجره‌های دیگر است. با <b>Alt + Tab</b> یا آیکون جاوا در نوار وظیفه جلو بیاوریدش.</div></div>
+
+<h2 class="seitenumbruch"><span class="nr">3</span>Die Bausteine eines Testplans</h2>
+<p>Ein Testplan ist ein Baum. Jeder Baustein hat genau eine Aufgabe:</p>
+<p class="fa">هر سناریوی تست یک درخت است و هر جزء آن دقیقاً یک کار انجام می‌دهد:</p>
+<svg class="diagramm" viewBox="0 0 720 330" role="img" aria-label="Baum des Ticko-Testplans mit Erklärung der Bausteine">
+  <style>.k{font:13px "Segoe UI",sans-serif;fill:#172B4D}.e{font:11px "Segoe UI",sans-serif;fill:#5E6C84}.l{stroke:#B3D4FF;stroke-width:2;fill:none}</style>
+  <g>
+    <rect x="10" y="10" width="200" height="30" rx="3" fill="#052C66"/><text x="22" y="30" class="k" fill="#fff" style="fill:#fff">🧪 Ticko Lasttest</text>
+    <text x="230" y="30" class="e">Test Plan – das Ganze, mit Variablen (Host, Pfad)</text>
+    <path class="l" d="M30 40 V265 M30 65 H48 M30 100 H48 M30 135 H48 M30 170 H48"/>
+    <rect x="48" y="52" width="205" height="26" rx="3" fill="#EBECF0"/><text x="58" y="70" class="k">🔧 HTTP-Standardwerte</text>
+    <text x="270" y="70" class="e">Config Element: Server &amp; Port für alle Anfragen</text>
+    <rect x="48" y="87" width="205" height="26" rx="3" fill="#EBECF0"/><text x="58" y="105" class="k">🔧 Cookies</text>
+    <text x="270" y="105" class="e">Cookie Manager: eigene Sitzung je virtuellem Nutzer</text>
+    <rect x="48" y="122" width="205" height="26" rx="3" fill="#EBECF0"/><text x="58" y="140" class="k">🔧 Testkonten (CSV)</text>
+    <text x="270" y="140" class="e">CSV Data Set: liest E-Mail, Rolle, Ticket aus benutzer.csv</text>
+    <rect x="48" y="157" width="205" height="26" rx="3" fill="#0052CC"/><text x="58" y="175" class="k" style="fill:#fff">⚙️ Virtuelle Nutzer</text>
+    <text x="270" y="175" class="e">Thread Group: Anzahl Nutzer, Anlaufzeit, Wiederholungen</text>
+    <path class="l" d="M70 183 V300 M70 207 H88 M70 237 H88 M70 267 H88 M70 297 H88"/>
+    <rect x="88" y="195" width="190" height="24" rx="3" fill="#DEEBFF"/><text x="98" y="212" class="k">⏱ Denkzeit</text>
+    <text x="295" y="212" class="e">Timer: Pause 0,2–0,5 s wie ein echter Mensch</text>
+    <rect x="88" y="225" width="190" height="24" rx="3" fill="#DEEBFF"/><text x="98" y="242" class="k">🌐 02 Anmelden</text>
+    <text x="295" y="242" class="e">HTTP Request (Sampler): eine Anfrage an den Server</text>
+    <rect x="88" y="255" width="190" height="24" rx="3" fill="#DEEBFF"/><text x="98" y="272" class="k">🔀 IT-Support / Admin</text>
+    <text x="295" y="272" class="e">If Controller: nur für bestimmte Rollen ausführen</text>
+    <rect x="88" y="285" width="190" height="24" rx="3" fill="#DEEBFF"/><text x="98" y="302" class="k">✔ / 🔍 unter einer Anfrage</text>
+    <text x="295" y="302" class="e">Assertion prüft die Antwort · Extractor liest Werte (CSRF)</text>
+  </g>
+</svg>
+<table>
+  <thead><tr><th>Baustein (englisch in JMeter)</th><th>Wozu?</th></tr></thead>
+  <tbody>
+    <tr><td><b>Thread Group</b></td><td>Wie viele Nutzer, wie schnell sie starten (<i>Ramp-up</i>), wie oft sie wiederholen.<div class="fa">چند کاربر، با چه سرعتی شروع کنند (Ramp-up)، و چند بار تکرار کنند.</div></td></tr>
+    <tr><td><b>HTTP Request</b> (Sampler)</td><td>Eine einzelne Anfrage, z. B. <code>GET queue.php</code> oder <code>POST login.php</code>.<div class="fa">یک درخواست، مثلاً باز کردن صفحه یا فرستادن فرم.</div></td></tr>
+    <tr><td><b>Regular Expression Extractor</b></td><td>Holt einen Wert aus der Antwort – bei Ticko das <b>CSRF-Token</b> aus dem Formular.<div class="fa">مقداری را از جواب سرور برمی‌دارد؛ در Ticko توکن <b>CSRF</b> فرم.</div></td></tr>
+    <tr><td><b>Response Assertion</b></td><td>Prüft, ob die Antwort stimmt, z. B. „Abmelden“ sichtbar = angemeldet.<div class="fa">بررسی می‌کند جواب درست است؛ مثلاً دیده شدن «Abmelden» یعنی ورود موفق.</div></td></tr>
+    <tr><td><b>Listener</b></td><td>Zeigt Ergebnisse als Tabelle oder Diagramm (siehe Abschnitt 7).<div class="fa">نتیجه را به‌صورت جدول یا نمودار نشان می‌دهد (بخش ۶).</div></td></tr>
+  </tbody>
+</table>
+
+<h2><span class="nr">4</span>Das Ticko-Szenario</h2>
+<p>Jeder virtuelle Nutzer macht dasselbe wie ein Mensch im Büro:</p>
+<p class="fa">هر کاربر مجازی همان کاری را می‌کند که یک کارمند واقعی:</p>
+<svg class="diagramm" viewBox="0 0 720 120" role="img" aria-label="Ablauf: Login-Seite, Anmelden, Liste, Ticket, Abmelden">
+  <style>.b{fill:#0052CC}.t{font:12px "Segoe UI",sans-serif;fill:#fff;font-weight:600}.u{font:10.5px "Segoe UI",sans-serif;fill:#42526E}.p{stroke:#7A869A;stroke-width:2;marker-end:url(#pf)}</style>
+  <defs><marker id="pf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7A869A"/></marker></defs>
+  <rect class="b" x="5" y="20" width="118" height="44" rx="3"/><text class="t" x="64" y="47" text-anchor="middle">1 Login-Seite</text>
+  <text class="u" x="64" y="82" text-anchor="middle">CSRF-Token holen</text>
+  <line class="p" x1="125" y1="42" x2="148" y2="42"/>
+  <rect class="b" x="150" y="20" width="118" height="44" rx="3" style="fill:#C9372C"/><text class="t" x="209" y="47" text-anchor="middle">2 Anmelden</text>
+  <text class="u" x="209" y="82" text-anchor="middle">Passwort prüfen (langsam!)</text>
+  <line class="p" x1="270" y1="42" x2="293" y2="42"/>
+  <rect class="b" x="295" y="20" width="130" height="44" rx="3"/><text class="t" x="360" y="40" text-anchor="middle">3 IT-Queue /</text><text class="t" x="360" y="56" text-anchor="middle">Meine Tickets</text>
+  <text class="u" x="360" y="82" text-anchor="middle">je nach Rolle</text>
+  <line class="p" x1="427" y1="42" x2="450" y2="42"/>
+  <rect class="b" x="452" y="20" width="118" height="44" rx="3"/><text class="t" x="511" y="47" text-anchor="middle">4 Ticket öffnen</text>
+  <text class="u" x="511" y="82" text-anchor="middle">„#1042“ prüfen</text>
+  <line class="p" x1="572" y1="42" x2="595" y2="42"/>
+  <rect class="b" x="597" y="20" width="118" height="44" rx="3"/><text class="t" x="656" y="47" text-anchor="middle">5 Abmelden</text>
+  <text class="u" x="656" y="82" text-anchor="middle">neue Wiederholung</text>
+  <text class="u" x="360" y="110" text-anchor="middle">Zwischen jedem Schritt 0,2–0,5 s Denkzeit · jede Antwort wird geprüft</text>
+</svg>
+
+<h2 class="seitenumbruch"><span class="nr">5</span>Testplan von Hand anlegen – wo kommt was hin?</h2>
+<p>So baut man das Ticko-Szenario selbst in der JMeter-Oberfläche. <b>Grundregel:</b> Neue Bausteine fügt man immer per <b>Rechtsklick</b> auf den übergeordneten Baustein ein: <b>Add → Kategorie → Baustein</b>. Danach füllt man rechts die Felder aus.</p>
+<p class="fa">این‌طور سناریوی Ticko را خودتان در JMeter می‌سازید. <b>قاعدهٔ اصلی:</b> هر جزء جدید را با <b>راست‌کلیک</b> روی جزء بالاتر اضافه کنید: <b>Add ← دسته ← جزء</b>. بعد فیلدهای سمت راست را پر کنید.</p>
+
+<svg class="diagramm" viewBox="0 0 720 150" role="img" aria-label="Rechtsklick-Menü: Add, Threads, Thread Group">
+  <style>.m{fill:#fff;stroke:#7A869A}.mt{font:12px "Segoe UI",sans-serif;fill:#172B4D}.ma{fill:#DEEBFF}.mk{font:bold 11px "Segoe UI",sans-serif;fill:#fff}.mh{font:11px "Segoe UI",sans-serif;fill:#5E6C84}</style>
+  <rect x="10" y="12" width="150" height="26" rx="3" fill="#052C66"/><text x="20" y="30" class="mt" style="fill:#fff">🧪 Test Plan</text>
+  <text x="20" y="56" class="mh">① Rechtsklick</text><text x="20" y="72" class="mh">راست‌کلیک</text>
+  <rect class="m" x="150" y="38" width="120" height="96"/><rect class="ma" x="151" y="39" width="118" height="22"/>
+  <text x="160" y="55" class="mt">Add ▸</text><text x="160" y="80" class="mt">Cut</text><text x="160" y="102" class="mt">Copy</text><text x="160" y="124" class="mt">Remove</text>
+  <rect class="m" x="270" y="38" width="170" height="110"/>
+  <text x="280" y="55" class="mt">Threads (Users) ▸</text><rect class="ma" x="271" y="61" width="168" height="0"/>
+  <text x="280" y="77" class="mt">Config Element ▸</text><text x="280" y="99" class="mt">Listener ▸</text><text x="280" y="121" class="mt">Assertions ▸</text><text x="280" y="143" class="mt">Timer ▸</text>
+  <rect x="270" y="39" width="170" height="22" fill="#0052CC" opacity=".18"/>
+  <rect class="m" x="440" y="38" width="150" height="50"/><rect x="441" y="39" width="148" height="22" fill="#0052CC" opacity=".18"/>
+  <text x="450" y="55" class="mt">Thread Group</text><text x="450" y="80" class="mt">setUp Thread Group</text>
+  <circle cx="610" cy="50" r="11" fill="#0052CC"/><text x="610" y="54" text-anchor="middle" class="mk">②</text>
+  <text x="628" y="54" class="mh">klicken</text><text x="628" y="70" class="mh">کلیک</text>
+</svg>
+
+<h3>Schritt 1 · Thread Group (die virtuellen Nutzer)</h3>
+<p class="fa">مرحلهٔ ۱ · Thread Group (کاربرهای مجازی)</p>
+<p><b>Rechtsklick auf Test Plan → Add → Threads (Users) → Thread Group</b></p>
+<div class="maske">
+  <div class="maske-titel">Thread Group</div>
+  <div class="feld"><span class="mk-nr">1</span><label>Name:</label><span class="ein">Virtuelle Nutzer</span></div>
+  <div class="feld"><span class="mk-nr">2</span><label>Action to be taken after a Sampler error:</label><span class="ein">◉ Continue</span></div>
+  <div class="gruppe">Thread Properties</div>
+  <div class="feld"><span class="mk-nr">3</span><label>Number of Threads (users):</label><span class="ein klein">10</span></div>
+  <div class="feld"><span class="mk-nr">4</span><label>Ramp-up period (seconds):</label><span class="ein klein">5</span></div>
+  <div class="feld"><span class="mk-nr">5</span><label>Loop Count:</label><span class="ein klein">3</span><span class="box">☐ Infinite</span></div>
+</div>
+<table class="felder">
+  <thead><tr><th>#</th><th>Feld</th><th>Wert</th><th>Bedeutung</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>Name</td><td><code>Virtuelle Nutzer</code></td><td>frei wählbar<div class="fa">نام دلخواه</div></td></tr>
+    <tr><td>2</td><td>Action … after a Sampler error</td><td>Continue</td><td>bei Fehler weitermachen<div class="fa">با خطا متوقف نشود و ادامه دهد</div></td></tr>
+    <tr><td>3</td><td>Number of Threads</td><td><code>10</code> / 50 / 100 / 1000</td><td>Anzahl gleichzeitiger Nutzer<div class="fa">تعداد کاربر همزمان</div></td></tr>
+    <tr><td>4</td><td>Ramp-up period</td><td><code>5</code></td><td>in wie vielen Sekunden alle Nutzer starten<div class="fa">همهٔ کاربرها در چند ثانیه شروع کنند</div></td></tr>
+    <tr><td>5</td><td>Loop Count</td><td><code>3</code></td><td>wie oft jeder Nutzer den Ablauf wiederholt<div class="fa">هر کاربر چند بار مسیر را تکرار کند</div></td></tr>
+  </tbody>
+</table>
+
+<h3>Schritt 2 · Grundeinstellungen (am Test Plan)</h3>
+<p class="fa">مرحلهٔ ۲ · تنظیمات پایه (زیر Test Plan)</p>
+<table class="felder">
+  <thead><tr><th>Menü (Rechtsklick auf Test Plan → Add →)</th><th>Feld</th><th>Wert</th></tr></thead>
+  <tbody>
+    <tr><td rowspan="3"><b>Config Element → HTTP Request Defaults</b><div class="fa">آدرس سرور برای همهٔ درخواست‌ها</div></td><td>Protocol</td><td><code>http</code></td></tr>
+    <tr><td>Server Name or IP</td><td><code>localhost</code></td></tr>
+    <tr><td>Port Number</td><td><code>80</code></td></tr>
+    <tr><td><b>Config Element → HTTP Cookie Manager</b><div class="fa">هر کاربر session جدا داشته باشد</div></td><td>Clear cookies each iteration?</td><td>☑ anhaken</td></tr>
+    <tr><td rowspan="5"><b>Config Element → CSV Data Set Config</b><div class="fa">خواندن حساب‌ها از فایل</div></td><td>Filename</td><td><code>benutzer.csv</code> (Browse…)</td></tr>
+    <tr><td>Variable Names</td><td><code>email,rolle,ticket</code></td></tr>
+    <tr><td>Ignore first line</td><td><code>True</code></td></tr>
+    <tr><td>Recycle on EOF? / Stop thread on EOF?</td><td><code>True</code> / <code>False</code></td></tr>
+    <tr><td>Sharing mode</td><td>All threads</td></tr>
+  </tbody>
+</table>
+<p>Ab jetzt steht in jedem Schritt <code>${email}</code>, <code>${rolle}</code>, <code>${ticket}</code> für den Wert aus der aktuellen CSV-Zeile.</p>
+<p class="fa">از این به بعد <code>${email}</code>، <code>${rolle}</code> و <code>${ticket}</code> در هر مرحله یعنی مقدار همان ردیف از فایل CSV.</p>
+
+<h3 class="seitenumbruch">Schritt 3 · Eine Anfrage: „02 Anmelden“ (Beispiel mit allen Feldern)</h3>
+<p class="fa">مرحلهٔ ۳ · یک درخواست: «<bdi dir="ltr">02 Anmelden</bdi>» (مثال با همهٔ فیلدها)</p>
+<p><b>Rechtsklick auf Virtuelle Nutzer → Add → Sampler → HTTP Request</b></p>
+<div class="maske">
+  <div class="maske-titel">HTTP Request</div>
+  <div class="feld"><span class="mk-nr">1</span><label>Name:</label><span class="ein">02 Anmelden</span></div>
+  <div class="gruppe">Web Server</div>
+  <div class="feld"><span class="mk-nr">2</span><label>Protocol / Server Name / Port:</label><span class="ein leer">(leer lassen – kommt aus den Defaults)</span></div>
+  <div class="gruppe">HTTP Request</div>
+  <div class="feld"><span class="mk-nr">3</span><label>Method:</label><span class="ein klein">POST ▾</span><label class="rechts"><span class="mk-nr">4</span>Path:</label><span class="ein">/ticko-lasttest/public/login.php</span></div>
+  <div class="feld"><span class="mk-nr">5</span><span class="box">☑ Follow Redirects</span><span class="box">☑ Use KeepAlive</span></div>
+  <div class="gruppe">Parameters · <span class="mk-nr">6</span> unten auf „Add“ klicken, dann Name und Value eintippen</div>
+  <table class="param"><thead><tr><th>Name</th><th>Value</th><th>URL Encode?</th></tr></thead>
+    <tbody><tr><td>csrf_token</td><td>${CSRF}</td><td>☑</td></tr><tr><td>email</td><td>${email}</td><td>☑</td></tr><tr><td>passwort</td><td>${__P(passwort,)}</td><td>☑</td></tr></tbody></table>
+  <div class="knoepfe">[ Detail ] [ <b>Add</b> ] [ Add from Clipboard ] [ Delete ] [ Up ] [ Down ]</div>
+</div>
+<table class="felder">
+  <thead><tr><th>#</th><th>Feld</th><th>Wert</th><th>Erklärung</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>Name</td><td><code>02 Anmelden</code></td><td>erscheint so im Bericht<div class="fa">با همین نام در گزارش دیده می‌شود</div></td></tr>
+    <tr><td>2</td><td>Server Name, Port</td><td><i>leer</i></td><td>kommt aus „HTTP Request Defaults“<div class="fa">خالی بماند؛ از تنظیمات پایه گرفته می‌شود</div></td></tr>
+    <tr><td>3</td><td>Method</td><td><code>POST</code></td><td>Formular senden (Seite laden = GET)<div class="fa">فرستادن فرم؛ برای باز کردن صفحه GET</div></td></tr>
+    <tr><td>4</td><td>Path</td><td><code>/ticko-lasttest/public/login.php</code></td><td>Adresse ohne Server<div class="fa">آدرس صفحه بدون نام سرور</div></td></tr>
+    <tr><td>5</td><td>Follow Redirects</td><td>☑</td><td>nach dem Login zum Dashboard weiterleiten<div class="fa">بعد از ورود به داشبورد برود</div></td></tr>
+    <tr><td>6</td><td>Parameters</td><td>siehe Tabelle</td><td>die Felder des Login-Formulars<div class="fa">همان فیلدهای فرم ورود</div></td></tr>
+  </tbody>
+</table>
+<div class="warnung">Passwort <b>nicht</b> fest eintippen, wenn die .jmx-Datei geteilt wird. <code>${__P(passwort,)}</code> liest es beim Start (<code>start.bat</code> übergibt es). Zum schnellen Ausprobieren in der Oberfläche darf man das Demo-Passwort lokal eintragen – vor dem Speichern wieder entfernen.
+  <div class="fa">اگر فایل ‎.jmx‎ را با کسی به اشتراک می‌گذارید، رمز را مستقیم در آن ننویسید. <code>${__P(passwort,)}</code> رمز را موقع اجرا می‌خواند (<code>start.bat</code> آن را می‌فرستد). برای امتحان سریع می‌توانید رمز آزمایشی را محلی بنویسید، ولی قبل از ذخیره پاکش کنید.</div></div>
+
+<h3>Schritt 4 · Prüfen und Werte auslesen (unter einer Anfrage)</h3>
+<p class="fa">مرحلهٔ ۴ · بررسی جواب و برداشتن مقدار (زیر یک درخواست)</p>
+<table class="felder">
+  <thead><tr><th>Rechtsklick auf die Anfrage → Add →</th><th>Feld</th><th>Wert (Ticko)</th></tr></thead>
+  <tbody>
+    <tr><td rowspan="4"><b>Post Processors → Regular Expression Extractor</b><br>unter „01 Login-Seite“ und „02 Anmelden“<div class="fa">توکن CSRF را از فرم برمی‌دارد</div></td><td>Name of created variable</td><td><code>CSRF</code></td></tr>
+    <tr><td>Regular Expression</td><td><code>name="csrf_token" value="([^"]+)"</code></td></tr>
+    <tr><td>Template / Match No.</td><td><code>$1$</code> / <code>1</code></td></tr>
+    <tr><td>Default Value</td><td><code>KEIN_TOKEN</code></td></tr>
+    <tr><td rowspan="3"><b>Assertions → Response Assertion</b><div class="fa">بررسی درست بودن جواب</div></td><td>Field to Test</td><td>◉ Text Response</td></tr>
+    <tr><td>Pattern Matching Rules</td><td>◉ Substring</td></tr>
+    <tr><td>Patterns to Test → Add</td><td><code>Abmelden</code> (Login) · <code>IT-Queue</code> · <code>Meine Tickets</code> · <code>#${ticket}</code> · <code>Anmelden</code> (Logout)</td></tr>
+  </tbody>
+</table>
+
+<h3>Schritt 5 · Die übrigen Bausteine</h3>
+<p class="fa">مرحلهٔ ۵ · بقیهٔ اجزا</p>
+<table class="felder">
+  <thead><tr><th>Baustein (Rechtsklick auf Virtuelle Nutzer → Add →)</th><th>Wichtige Felder und Werte</th></tr></thead>
+  <tbody>
+    <tr><td><b>Timer → Uniform Random Timer</b></td><td>Random Delay Maximum <code>300</code> · Constant Delay Offset <code>200</code><div class="fa">مکث ۰٫۲ تا ۰٫۵ ثانیه بین مراحل</div></td></tr>
+    <tr><td><b>Sampler → HTTP Request</b> „01 Login-Seite“</td><td>Method <code>GET</code> · Path <code>/ticko-lasttest/public/login.php</code></td></tr>
+    <tr><td><b>Logic Controller → If Controller</b> „IT-Support / Admin“</td><td>Condition <code>${__jexl3("${rolle}" != "employee")}</code> · ☑ Interpret Condition as Variable Expression<br>darunter: HTTP Request „03 IT-Queue“, GET <code>…/queue.php</code><div class="fa">فقط برای پشتیبان و ادمین اجرا می‌شود</div></td></tr>
+    <tr><td><b>Logic Controller → If Controller</b> „Mitarbeiter“</td><td>Condition <code>${__jexl3("${rolle}" == "employee")}</code><br>darunter: HTTP Request „03 Meine Tickets“, GET <code>…/meine_tickets.php</code></td></tr>
+    <tr><td><b>Sampler → HTTP Request</b> „04 Ticket öffnen“</td><td>GET <code>/ticko-lasttest/public/ticket.php?id=${ticket}</code></td></tr>
+    <tr><td><b>Sampler → HTTP Request</b> „05 Abmelden“</td><td>POST <code>…/logout.php</code> · Parameter <code>csrf_token = ${CSRF}</code></td></tr>
+    <tr><td><b>Listener → View Results Tree</b><br>(nur zum Ausprobieren)</td><td>zeigt jede Anfrage: grün = OK, rot = Fehler; Reiter „Response data“ zeigt das HTML<div class="fa">هر درخواست را نشان می‌دهد: سبز درست، قرمز خطا</div></td></tr>
+  </tbody>
+</table>
+<p><b>Reihenfolge ist wichtig:</b> JMeter führt die Anfragen von oben nach unten aus. Verschieben per Drag &amp; Drop im Baum.</p>
+<p class="fa"><b>ترتیب مهم است:</b> JMeter درخواست‌ها را از بالا به پایین اجرا می‌کند. با کشیدن و رها کردن در درخت جابه‌جایشان کنید.</p>
+
+<h3>Schritt 6 · Speichern und ausprobieren</h3>
+<p class="fa">مرحلهٔ ۶ · ذخیره و امتحان</p>
+<ol class="schritte">
+  <li><b>File → Save Test Plan as…</b> → z. B. <code>mein-test.jmx</code><div class="fa">ذخیره با یک نام، مثلاً <code>mein-test.jmx</code></div></li>
+  <li>Zum Ausprobieren in der Thread Group <b>1 Nutzer, 1 Wiederholung</b> eintragen, grünes ▶ drücken.<div class="fa">برای امتحان، در Thread Group یک کاربر و یک تکرار بگذارید و ▶ سبز را بزنید.</div></li>
+  <li>In <b>View Results Tree</b> prüfen: alles grün? Bei Rot den Reiter <i>Response data</i> ansehen.<div class="fa">در View Results Tree ببینید همه سبز است؟ اگر قرمز بود، تب Response data را نگاه کنید.</div></li>
+  <li>Wenn alles grün ist: echte Messung über die Kommandozeile (Abschnitt 6).<div class="fa">اگر همه سبز بود، تست واقعی را از خط فرمان اجرا کنید (بخش ۶).</div></li>
+</ol>
+
+<h2 class="seitenumbruch"><span class="nr">6</span>Test ausführen</h2>
+<div class="warnung"><b>Echte Messungen nie in der Oberfläche starten.</b> Die Oberfläche braucht selbst viel Rechenleistung und verfälscht das Ergebnis. Sie dient zum Bauen und Ansehen.
+  <div class="fa"><b>تست واقعی را هرگز داخل رابط گرافیکی اجرا نکنید.</b> خود رابط گرافیکی پردازنده مصرف می‌کند و نتیجه را خراب می‌کند. رابط گرافیکی فقط برای ساختن سناریو و دیدن نتیجه است.</div></div>
+<div class="zwei">
+  <div>
+    <h3>Ticko: mit start.bat</h3>
+<pre>cd Ticko\tests\last
+start.bat 10      (Probe, ~15 s)
+start.bat 50
+start.bat 100
+start.bat 1000    (Stresstest, ~2 min)</pre>
+    <p class="fa">با <code>start.bat</code> و تعداد کاربر. جاوا خودکار پیدا می‌شود و رمز حساب‌های آزمایشی پرسیده می‌شود.</p>
+  </div>
+  <div>
+    <h3>Allgemein: Kommandozeile</h3>
+<pre>jmeter -n -t plan.jmx
+       -l ergebnis.jtl
+       -e -o bericht\</pre>
+    <p><code>-n</code> ohne Oberfläche · <code>-t</code> Testplan · <code>-l</code> Rohdaten · <code>-e -o</code> HTML-Bericht erzeugen</p>
+    <p class="fa"><code>-n</code> بدون رابط گرافیکی · <code>-t</code> فایل سناریو · <code>-l</code> نتیجهٔ خام · <code>-e -o</code> ساخت گزارش HTML</p>
+  </div>
+</div>
+<div class="hinweis"><b>Immer gegen eine Testumgebung testen</b> (bei Ticko: <code>ticko-lasttest</code> mit eigener Datenbank). Jeder Login schreibt Einträge ins Protokoll.
+  <div class="fa"><b>همیشه روی محیط آزمایشی تست کنید</b> (در Ticko: <code>ticko-lasttest</code> با دیتابیس جدا)، چون هر ورود در لاگ‌ها ثبت می‌شود.</div></div>
+
+<h2><span class="nr">7</span>Ergebnisse grafisch ansehen</h2>
+<h3>a) HTML-Bericht (empfohlen)</h3>
+<p>Nach dem Lauf im Browser öffnen: <code>tests\last\ergebnisse\bericht-100\index.html</code></p>
+<p class="fa">بعد از اجرا این فایل را در مرورگر باز کنید: <code>bericht-100\index.html</code></p>
+<figure>
+  <img src="bilder/bericht-dashboard.png" alt="JMeter-Dashboard mit APDEX-Tabelle und Kreisdiagramm Erfolg/Fehler">
+  <figcaption><b>Dashboard</b>: APDEX = Zufriedenheit 0–1 (je Schritt), Kreisdiagramm = Anteil erfolgreicher Anfragen (hier 100 % PASS bei 100 Nutzern).
+    <div class="fa"><b>داشبورد</b>: APDEX یعنی رضایت کاربر از ۰ تا ۱ برای هر مرحله؛ نمودار دایره‌ای سهم درخواست‌های موفق را نشان می‌دهد (اینجا ۱۰۰٪ موفق با ۱۰۰ کاربر).</div></figcaption>
+</figure>
+<figure>
+  <img src="bilder/bericht-ueberzeit.png" alt="Diagramm Response Times Over Time beim Lauf mit 1000 Nutzern">
+  <figcaption><b>Charts → Over Time → Response Times Over Time</b> (1000 Nutzer): Die oberen Linien sind die Anmeldung – sie wird immer langsamer, alle anderen Schritte bleiben unten.
+    <div class="fa">منوی <b>Charts → Over Time</b> (۱۰۰۰ کاربر): خط‌های بالایی مربوط به ورودند که مدام کندتر می‌شوند؛ بقیهٔ مراحل پایین می‌مانند.</div></figcaption>
+</figure>
+
+<h3 class="seitenumbruch">b) In der JMeter-Oberfläche</h3>
+<ol class="schritte">
+  <li>Rechtsklick auf <b>Ticko Lasttest → Add → Listener → Aggregate Report</b> (oder <i>Response Time Graph</i>).
+    <div class="fa">روی <b>Ticko Lasttest</b> راست‌کلیک ← <b>Add ← Listener ← Aggregate Report</b>.</div></li>
+  <li>Im Listener bei <i>Filename</i> auf <b>Browse…</b> klicken und <code>ergebnisse\lauf-100.jtl</code> wählen.
+    <div class="fa">در Listener روی <b>Browse…</b> بزنید و فایل <code>lauf-100.jtl</code> را انتخاب کنید.</div></li>
+  <li>Für Fehlersuche: <b>View Results Tree</b> zeigt jede einzelne Anfrage mit Antwort (HTML).
+    <div class="fa">برای پیدا کردن خطا: <b>View Results Tree</b> هر درخواست را جدا با جوابش نشان می‌دهد.</div></li>
+</ol>
+
+<h3>c) Vergleich aller Lastprofile</h3>
+<pre>python auswerten.py
+python vergleich_seite.py   →  ergebnisse\vergleich.html</pre>
+<figure>
+  <img src="bilder/vergleich.png" alt="Vergleichsseite: Antwortzeiten, Fehlerquote und Durchsatz für 10, 50, 100 und 1000 Nutzer">
+  <figcaption>Vergleichsseite für 10 / 50 / 100 / 1000 Nutzer (selbst erstellt, ohne externe Dateien).
+    <div class="fa">صفحهٔ مقایسهٔ ۱۰، ۵۰، ۱۰۰ و ۱۰۰۰ کاربر.</div></figcaption>
+</figure>
+
+<h2 class="seitenumbruch"><span class="nr">8</span>Kennzahlen verstehen</h2>
+<table>
+  <thead><tr><th>Kennzahl</th><th>Bedeutung</th><th>Gut (internes System)</th></tr></thead>
+  <tbody>
+    <tr><td><b>Median</b></td><td>Typische Antwortzeit: die Hälfte war schneller.<div class="fa">زمان پاسخ معمول؛ نصف درخواست‌ها سریع‌تر بودند.</div></td><td>&lt; 300 ms</td></tr>
+    <tr><td><b>95th pct</b></td><td>95 % der Anfragen waren schneller als dieser Wert – zeigt die „Ausreißer“.<div class="fa">۹۵٪ درخواست‌ها از این عدد سریع‌تر بودند؛ کندترین‌ها را نشان می‌دهد.</div></td><td>&lt; 1 s</td></tr>
+    <tr><td><b>Error %</b></td><td>Anteil fehlgeschlagener Anfragen (Zeitüberschreitung, falsche Antwort).<div class="fa">درصد درخواست‌های ناموفق.</div></td><td>0 %</td></tr>
+    <tr><td><b>Throughput</b></td><td>Bearbeitete Anfragen pro Sekunde.<div class="fa">تعداد درخواست‌های جواب‌داده‌شده در ثانیه.</div></td><td>steigt, bis die Grenze erreicht ist</td></tr>
+    <tr><td><b>APDEX</b></td><td>Zufriedenheit 0–1: schnell = zufrieden, mittel = toleriert, langsam = frustriert.<div class="fa">رضایت ۰ تا ۱: سریع یعنی راضی، متوسط یعنی قابل‌تحمل، کند یعنی ناراضی.</div></td><td>&gt; 0,9</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="nr">9</span>Ergebnis Ticko (03.12.2026)</h2>
+<table>
+  <thead><tr><th>Nutzer</th><th>Fehler</th><th>Median</th><th>95 %</th><th>Anfr./s</th></tr></thead>
+  <tbody>
+    <tr><td>10</td><td>0 %</td><td>79 ms</td><td>1,2 s</td><td>11,6</td></tr>
+    <tr><td>50</td><td>0 %</td><td>126 ms</td><td>4,0 s</td><td>24,3</td></tr>
+    <tr><td>100</td><td>0 %</td><td>294 ms</td><td>10,2 s</td><td>23,2</td></tr>
+    <tr><td>1000</td><td>46 %</td><td>732 ms</td><td>30 s</td><td>51,7</td></tr>
+  </tbody>
+</table>
+<p><b>Deutung:</b> Bis 100 gleichzeitige Nutzer fehlerfrei. Engpass ist die <b>Anmeldung</b>: Argon2id braucht hier ~445 ms je Passwortprüfung – gewollt, damit Passwort-Raten teuer ist. Alle Seiten nach dem Login bleiben schnell. Bei 1000 Nutzern sind alle Apache-Arbeitsplätze mit Anmeldungen belegt → Zeitüberschreitungen. Gemessen auf einem Laptop (JMeter, Apache und Datenbank zusammen) mit einem bewusst ungünstigen Szenario (Login bei jeder Wiederholung).</p>
+<p class="fa"><b>تفسیر:</b> تا ۱۰۰ کاربر همزمان بدون هیچ خطا. گلوگاه <b>مرحلهٔ ورود</b> است: بررسی هر رمز با Argon2id اینجا حدود ۴۴۵ میلی‌ثانیه طول می‌کشد، و این عمدی است تا حدس زدن رمز گران تمام شود. همهٔ صفحه‌های بعد از ورود سریع می‌مانند. با ۱۰۰۰ کاربر، همهٔ بخش‌های کاری Apache با ورود پر می‌شوند و درخواست‌ها بیش از ۳۰ ثانیه منتظر می‌مانند. اندازه‌گیری روی یک لپ‌تاپ انجام شد (JMeter، Apache و دیتابیس با هم)، با سناریویی که عمداً سخت‌گیرانه است (ورود در هر تکرار).</p>
+
+<h2><span class="nr">10</span>Typische Probleme</h2>
+<table>
+  <thead><tr><th>Problem</th><th>Lösung</th></tr></thead>
+  <tbody>
+    <tr><td>„Not able to find Java executable“<div class="fa">جاوا پیدا نمی‌شود</div></td><td>Über die Startmenü-Verknüpfung bzw. <code>start.bat</code> starten – sie suchen Java selbst.<div class="fa">از میان‌بر منوی Start یا <code>start.bat</code> استفاده کنید؛ جاوا را خودشان پیدا می‌کنند.</div></td></tr>
+    <tr><td>Fenster nicht sichtbar<div class="fa">پنجره دیده نمی‌شود</div></td><td>Liegt hinter anderen Fenstern → <b>Alt + Tab</b>.<div class="fa">پشت پنجره‌های دیگر است ← <b>Alt + Tab</b>.</div></td></tr>
+    <tr><td>Alle Anmeldungen schlagen fehl<div class="fa">همهٔ ورودها ناموفق</div></td><td>Passwort fehlt (nur über <code>start.bat</code> übergeben) oder CSRF-Token nicht gelesen → View Results Tree.<div class="fa">رمز داده نشده (فقط با <code>start.bat</code> فرستاده می‌شود) یا توکن CSRF خوانده نشده ← View Results Tree.</div></td></tr>
+    <tr><td>Konto nach Test gesperrt<div class="fa">حساب بعد از تست قفل شد</div></td><td>5 falsche Logins → 15 min Sperre (Schutz von Ticko). Richtiges Passwort verwenden, 15 min warten.<div class="fa">۵ ورود اشتباه = ۱۵ دقیقه قفل (محافظت Ticko). رمز درست بدهید و ۱۵ دقیقه صبر کنید.</div></td></tr>
+    <tr><td>„Bericht-Ordner nicht leer“<div class="fa">پوشهٔ گزارش خالی نیست</div></td><td><code>-o</code> braucht einen leeren Ordner; <code>start.bat</code> leert ihn automatisch.<div class="fa">گزینهٔ <code>-o</code> پوشهٔ خالی می‌خواهد؛ <code>start.bat</code> خودش خالی‌اش می‌کند.</div></td></tr>
+  </tbody>
+</table>
+
+<h2><span class="nr">11</span>Spickzettel</h2>
+<table>
+  <tbody>
+    <tr><td>Programm</td><td><code>C:\tools\apache-jmeter-5.6.3</code> · Startmenü „Apache JMeter“</td></tr>
+    <tr><td>Testplan</td><td><code>Ticko\tests\last\ticko-last.jmx</code></td></tr>
+    <tr><td>Profile</td><td><code>profil-10/50/100/1000.properties</code></td></tr>
+    <tr><td>Starten</td><td><code>start.bat 50</code></td></tr>
+    <tr><td>Berichte</td><td><code>ergebnisse\bericht-*\index.html</code> · <code>ergebnisse\vergleich.html</code></td></tr>
+    <tr><td>Mehr</td><td><code>tests\last\LIESMICH.md</code> · jmeter.apache.org/usermanual</td></tr>
+  </tbody>
+</table>
+
+<div class="fuss">Ticko · JMeter-Anleitung Deutsch/Persisch · Bildschirmfotos aus dem eigenen Lauf vom 03.12.2026 · Schaubilder in Abschnitt 3 und 4 sowie die Fenster in Abschnitt 5 sind vereinfachte Nachbildungen der JMeter-Oberfläche.</div>
+<!-- PDF erzeugen: chrome --headless --no-pdf-header-footer --print-to-pdf=docs/JMeter-Anleitung_DE-FA.pdf tests/last/anleitung/jmeter-anleitung.html -->
+</body>
+</html>
