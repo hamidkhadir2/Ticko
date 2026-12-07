@@ -71,3 +71,25 @@ Für den Projektbericht: Grenze benennen (z. B. „bis 100 gleichzeitige Nutzer 
 ## Danach aufräumen
 
 Testdatenbank `ticko_lasttest` und Ordner `C:\xampp\htdocs\ticko-lasttest` löschen.
+
+## Auswerten und vergleichen
+
+```
+python auswerten.py        # Kennzahlen je Profil und Schritt + Fehlerursachen (→ ergebnisse/vergleich.json)
+python vergleich_seite.py  # Vergleichsseite mit Diagrammen (→ ergebnisse/vergleich.html)
+```
+
+## Ergebnis vom 03.12.2026 (ein Rechner: JMeter + Apache + MariaDB, Java 11)
+
+| Nutzer | Anfragen | Fehler | Median | 95 % | Anfr./s |
+|---|---|---|---|---|---|
+| 10 | 150 | 0 % | 79 ms | 1,2 s | 11,6 |
+| 50 | 500 | 0 % | 126 ms | 4,0 s | 24,3 |
+| 100 | 1 000 | 0 % | 294 ms | 10,2 s | 23,2 |
+| 1000 | 5 000 | 46 % | 732 ms | 30 s | 51,7 |
+
+**Engpass: die Anmeldung.** Eine Passwortprüfung mit Argon2id (PHP-Standard: 64 MB, 4 Durchläufe) dauert hier ~445 ms –
+gewollt, damit Passwort-Raten teuer ist. Im Szenario meldet sich jeder Nutzer bei jeder Wiederholung neu an; die Logins
+stauen sich, alle Seiten danach bleiben schnell (Median 200–300 ms bei 100 Nutzern). Bei 1000 Nutzern sind alle
+Apache-Arbeitsplätze mit Logins belegt → Zeitüberschreitungen (> 30 s) und Folgefehler.
+Im echten Betrieb meldet man sich einmal am Tag an und arbeitet dann – das Szenario ist bewusst ein ungünstiger Fall.
