@@ -1,0 +1,43 @@
+# =====================================================================
+# Ticko – Leistung für Apache (XAMPP). Der eingebaute PHP-Server ignoriert diese Datei.
+# Alles in <IfModule>, damit fehlende Module nie einen Fehler 500 auslösen.
+# =====================================================================
+
+# 1) Komprimierung: Text-Dateien gzip-komprimiert ausliefern (CSS ~55 KB → ~10 KB)
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain application/javascript text/javascript image/svg+xml application/json
+</IfModule>
+
+# 2) Browser-Cache für statische Dateien.
+#    CSS/JS tragen eine Versionsnummer (?v=…) und werden bei Änderung automatisch neu geladen.
+#    HTML wird NICHT gecacht – das setzt PHP selbst (Cache-Control: no-store).
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css               "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType text/javascript        "access plus 1 year"
+  ExpiresByType font/woff2             "access plus 1 year"
+  ExpiresByType image/svg+xml          "access plus 1 week"
+</IfModule>
+<IfModule mod_headers.c>
+  <FilesMatch "\.(css|js|woff2)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "\.svg$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+</IfModule>
+
+# Fonts mit korrektem Typ ausliefern (ältere Apache-Versionen kennen woff2 nicht)
+<IfModule mod_mime.c>
+  AddType font/woff2 .woff2
+</IfModule>
+
+# 3) Eigene 404-Seite: Adressen ohne passende Datei/Ordner zeigen 404.php (setzt Status 404).
+#    Relativer Pfad wie bei Laravel – funktioniert unabhängig vom Installationsordner.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^ 404.php [L]
+</IfModule>
