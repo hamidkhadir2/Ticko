@@ -22,16 +22,17 @@ if (!is_string($filter) || !array_key_exists($filter, $filterListe)) {
 }
 $suche = is_string($_GET['q'] ?? null) ? trim($_GET['q']) : '';
 
-$abfrage = 'SELECT t.id, t.subject, t.priority, t.status, t.updated_at, c.name AS kategorie
-            FROM tickets t JOIN categories c ON c.id = t.category_id
-            WHERE t.user_id = :uid' . $filterListe[$filter][1];
+$basis = 'FROM tickets t JOIN categories c ON c.id = t.category_id
+          WHERE t.user_id = :uid' . $filterListe[$filter][1];
 $werte = [':uid' => $benutzer['id']];
 if ($suche !== '') {
-	$abfrage .= ' AND t.subject LIKE :suche';
+	$basis .= ' AND t.subject LIKE :suche';
 	$werte[':suche'] = '%' . $suche . '%';
 }
-$abfrage .= ' ORDER BY t.updated_at DESC';
-$tickets = sql($abfrage, $werte)->fetchAll();
+// Seitenweise: erst zählen, dann nur die aktuelle Seite laden
+$seiten = seiten_daten((int) sql("SELECT COUNT(*) $basis", $werte)->fetchColumn());
+$tickets = sql("SELECT t.id, t.subject, t.priority, t.status, t.updated_at, c.name AS kategorie
+                $basis ORDER BY t.updated_at DESC, t.id DESC" . sql_limit($seiten), $werte)->fetchAll();
 
 $gesamt = (int) sql('SELECT COUNT(*) FROM tickets WHERE user_id = ?', [$benutzer['id']])->fetchColumn();
 
@@ -88,6 +89,7 @@ require __DIR__ . '/../includes/header.php';
 				</tbody>
 			</table>
 		</div>
+		<?= blaettern($seiten, ['filter' => $filter, 'q' => $suche]) ?>
 	<?php endif; ?>
 </div>
 <?php require __DIR__ . '/../includes/footer.php'; ?>

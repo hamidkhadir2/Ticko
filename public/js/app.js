@@ -239,7 +239,9 @@ document.addEventListener('DOMContentLoaded', () => {
 				}
 			});
 			leer.hidden = treffer > 0 || zeilen.length === 0;
-			leerZelle.textContent = `Keine Tickets zu „${feld.value.trim()}“ gefunden.`;
+			// Bei mehreren Seiten filtert das Feld nur die sichtbare Seite – Enter sucht in allen
+			const mehrSeiten = document.querySelector('.blaettern') ? ' Enter drücken, um alle Seiten zu durchsuchen.' : '';
+			leerZelle.textContent = `Keine ${feld.dataset.sofortfilter || 'Tickets'} zu „${feld.value.trim()}“ gefunden.${mehrSeiten}`;
 			ansage.textContent = begriff === '' ? '' : `${treffer} Treffer`;
 		};
 		feld.addEventListener('input', filtern);

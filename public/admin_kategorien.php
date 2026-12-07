@@ -65,11 +65,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 	}
 }
 
+// Suche nach Name oder Beschreibung, seitenweise Anzeige
+$suche = is_string($_GET['q'] ?? null) ? trim($_GET['q']) : '';
+$bedingung = '';
+$suchWerte = [];
+if ($suche !== '') {
+	$bedingung = ' WHERE (c.name LIKE :suche OR c.description LIKE :suche2)';
+	$suchWerte[':suche'] = $suchWerte[':suche2'] = '%' . $suche . '%';
+}
+$seiten = seiten_daten((int) sql('SELECT COUNT(*) FROM categories c' . $bedingung, $suchWerte)->fetchColumn());
 $liste = sql(
 	'SELECT c.id, c.name, c.description, COUNT(t.id) AS anzahl
-	 FROM categories c LEFT JOIN tickets t ON t.category_id = c.id
+	 FROM categories c LEFT JOIN tickets t ON t.category_id = c.id' . $bedingung . '
 	 GROUP BY c.id, c.name, c.description
-	 ORDER BY c.name'
+	 ORDER BY c.name, c.id' . sql_limit($seiten),
+	$suchWerte
 )->fetchAll();
 
 $seitenTitel = 'Kategorienverwaltung';
@@ -78,14 +88,25 @@ require __DIR__ . '/../includes/header.php';
 ?>
 <div class="container">
 	<?= meldung_ausgeben() ?>
-	<div class="page-head"><h1>Kategorienverwaltung</h1></div>
+	<div class="page-head">
+		<h1>Kategorienverwaltung</h1>
+		<form class="inline-form" action="admin_kategorien.php" method="get" role="search">
+			<label class="sr-only" for="q">Kategorien durchsuchen</label>
+			<input class="search" type="search" id="q" name="q" value="<?= e($suche) ?>" placeholder="Name oder Beschreibung …" maxlength="100" data-sofortfilter="Kategorien" autocomplete="off">
+			<button class="btn btn-secondary btn-small" type="submit">Suchen</button>
+		</form>
+	</div>
 
 	<div class="grid-detail">
+		<div class="tabelle-spalte">
 		<div class="card card-table table-wrap">
 			<table class="data">
 				<caption class="sr-only">Alle Kategorien</caption>
 				<thead><tr><th scope="col">Name</th><th scope="col">Beschreibung</th><th scope="col">Tickets</th><th scope="col"><span class="sr-only">Aktionen</span></th></tr></thead>
 				<tbody>
+				<?php if ($liste === []): ?>
+					<tr><td colspan="4" class="cell-empty">Keine Kategorien zu „<?= e($suche) ?>“ gefunden.</td></tr>
+				<?php endif; ?>
 				<?php foreach ($liste as $k): ?>
 					<tr>
 						<td><strong><?= e($k['name']) ?></strong></td>
@@ -107,6 +128,8 @@ require __DIR__ . '/../includes/header.php';
 				<?php endforeach; ?>
 				</tbody>
 			</table>
+		</div>
+		<?= blaettern($seiten, ['q' => $suche]) ?>
 		</div>
 
 		<form class="card panel" action="admin_kategorien.php<?= $bearbeitenId ? '?bearbeiten=' . (int) $bearbeitenId : '' ?>" method="post" novalidate>

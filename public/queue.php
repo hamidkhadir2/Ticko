@@ -59,20 +59,23 @@ $anzahl = array_map('intval', $zeile ?: array_fill_keys(array_keys($filterListe)
 
 $bedingung = $filterListe[$filter][1];
 $werte = str_contains($bedingung, ':uid') ? [':uid' => $benutzer['id']] : [];
-$abfrage = "SELECT t.id, t.subject, t.priority, t.status, t.updated_at, t.assigned_to,
-                   c.name AS kategorie, e.name AS ersteller, z.name AS zustaendig
-            FROM tickets t
+$basis = "FROM tickets t
             JOIN categories c ON c.id = t.category_id
             JOIN users e ON e.id = t.user_id
             LEFT JOIN users z ON z.id = t.assigned_to
             WHERE $bedingung";
 if ($suche !== '') {
-	$abfrage .= ' AND (t.subject LIKE :suche OR e.name LIKE :suche2)';
+	$basis .= ' AND (t.subject LIKE :suche OR e.name LIKE :suche2)';
 	$werte[':suche'] = $werte[':suche2'] = '%' . $suche . '%';
 }
+// Seitenweise: erst zählen, dann nur die aktuelle Seite laden
+$seiten = seiten_daten((int) sql("SELECT COUNT(*) $basis", $werte)->fetchColumn());
 // Kritische zuerst, dann neueste
-$abfrage .= " ORDER BY FIELD(t.priority, 'critical', 'high', 'medium', 'low'), t.updated_at DESC";
-$tickets = sql($abfrage, $werte)->fetchAll();
+$tickets = sql("SELECT t.id, t.subject, t.priority, t.status, t.updated_at, t.assigned_to,
+                       c.name AS kategorie, e.name AS ersteller, z.name AS zustaendig
+                $basis
+                ORDER BY FIELD(t.priority, 'critical', 'high', 'medium', 'low'), t.updated_at DESC, t.id DESC"
+	. sql_limit($seiten), $werte)->fetchAll();
 
 $seitenTitel = 'IT-Queue';
 $aktuelleSeite = 'queue.php';
@@ -126,5 +129,6 @@ require __DIR__ . '/../includes/header.php';
 			</tbody>
 		</table>
 	</div>
+	<?= blaettern($seiten, ['filter' => $filter, 'q' => $suche]) ?>
 </div>
 <?php require __DIR__ . '/../includes/footer.php'; ?>
