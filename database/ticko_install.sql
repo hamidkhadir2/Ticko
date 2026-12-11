@@ -162,6 +162,8 @@ CREATE TABLE ticket_gelesen (
 --   IT-Support  murat.yilmaz@ticko.local · lena.becker@ticko.local
 --   Mitarbeiter sabine.klein@ticko.local · jonas.weber@ticko.local
 --               anna.schmidt@ticko.local (muss Passwort beim 1. Login ändern)
+--   Neu, Passwort beim 1. Login ändern: petra.neumann@ticko.local (Mitarbeiterin),
+--               kai.frisch@ticko.local (IT-Support)
 -- Nur für lokale Entwicklung – Passwörter in Produktion nie so verwenden!
 -- =====================================================================
 USE ticko;
@@ -178,7 +180,9 @@ INSERT INTO users (id, role_id, name, email, password_hash, is_active, must_chan
   (4, 1, 'Sabine Klein', 'sabine.klein@ticko.local', '$argon2id$v=19$m=65536,t=4,p=1$U3g1MGpxN0FFbmF1cDJBaA$Flmn/nKFvo5XRKnmyBlS0BIXaxFiugVg81HpGLWhavc', 1, 0, '2026-11-20 08:10:00'),
   (5, 1, 'Jonas Weber',  'jonas.weber@ticko.local',  '$argon2id$v=19$m=65536,t=4,p=1$U3g1MGpxN0FFbmF1cDJBaA$Flmn/nKFvo5XRKnmyBlS0BIXaxFiugVg81HpGLWhavc', 1, 0, '2026-11-20 08:11:00'),
   (6, 1, 'Anna Schmidt', 'anna.schmidt@ticko.local', '$argon2id$v=19$m=65536,t=4,p=1$U3g1MGpxN0FFbmF1cDJBaA$Flmn/nKFvo5XRKnmyBlS0BIXaxFiugVg81HpGLWhavc', 1, 1, '2026-11-26 09:00:00'),
-  (7, 1, 'Tom Alt',      'tom.alt@ticko.local',      '$argon2id$v=19$m=65536,t=4,p=1$U3g1MGpxN0FFbmF1cDJBaA$Flmn/nKFvo5XRKnmyBlS0BIXaxFiugVg81HpGLWhavc', 0, 0, '2026-10-01 09:00:00');
+  (7, 1, 'Tom Alt',      'tom.alt@ticko.local',      '$argon2id$v=19$m=65536,t=4,p=1$U3g1MGpxN0FFbmF1cDJBaA$Flmn/nKFvo5XRKnmyBlS0BIXaxFiugVg81HpGLWhavc', 0, 0, '2026-10-01 09:00:00'),
+  (8, 1, 'Petra Neumann', 'petra.neumann@ticko.local', '$argon2id$v=19$m=65536,t=4,p=1$U3g1MGpxN0FFbmF1cDJBaA$Flmn/nKFvo5XRKnmyBlS0BIXaxFiugVg81HpGLWhavc', 1, 1, '2026-12-09 08:00:00'),
+  (9, 2, 'Kai Frisch',    'kai.frisch@ticko.local',    '$argon2id$v=19$m=65536,t=4,p=1$U3g1MGpxN0FFbmF1cDJBaA$Flmn/nKFvo5XRKnmyBlS0BIXaxFiugVg81HpGLWhavc', 1, 1, '2026-12-09 08:05:00');
 
 INSERT INTO categories (id, name, description) VALUES
   (1, 'Hardware',      'PC, Drucker, Monitor, Maus, Tastatur'),

@@ -85,7 +85,7 @@ if ($suche !== '') {
 	$basis .= ' WHERE (u.name LIKE :suche OR u.email LIKE :suche2)';
 	$suchWerte[':suche'] = $suchWerte[':suche2'] = '%' . $suche . '%';
 }
-$seiten = seiten_daten((int) sql("SELECT COUNT(*) $basis", $suchWerte)->fetchColumn());
+$seiten = seiten_daten((int) sql("SELECT COUNT(*) $basis", $suchWerte)->fetchColumn(), PRO_SEITE_VERWALTUNG);
 $liste = sql(
 	"SELECT u.id, u.name, u.email, u.is_active, u.must_change_password, r.name AS rolle
 	 $basis

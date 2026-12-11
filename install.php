@@ -17,6 +17,11 @@ declare(strict_types=1);
  *   IT-Support   murat.yilmaz@ticko.local, lena.becker@ticko.local
  *   Mitarbeiter  sabine.klein@ticko.local, jonas.weber@ticko.local,
  *                anna.schmidt@ticko.local (muss Passwort beim 1. Login ändern)
+ *   Neu (Passwort beim 1. Login ändern):
+ *                petra.neumann@ticko.local (Mitarbeiterin), kai.frisch@ticko.local (IT-Support)
+ *
+ * Demo zurücksetzen: install.php?mode=reinstall oder demo-zuruecksetzen.bat –
+ * alle Änderungen (Tickets, Passwörter, Benutzer) gehen verloren, Testdaten wie neu.
  *
  * WICHTIG: Nur lokal benutzen und nach der Installation löschen
  * oder umbenennen – sonst kann jeder die Datenbank neu aufsetzen.
@@ -238,6 +243,9 @@ $benutzer = [
 	[5, 1, 'Jonas Weber',  'jonas.weber@ticko.local',  1, 0, '2026-11-20 08:11:00'],
 	[6, 1, 'Anna Schmidt', 'anna.schmidt@ticko.local', 1, 1, '2026-11-26 09:00:00'],
 	[7, 1, 'Tom Alt',      'tom.alt@ticko.local',      0, 0, '2026-10-01 09:00:00'],
+	// Neue Konten für die Präsentation: Passwort muss beim ersten Login geändert werden
+	[8, 1, 'Petra Neumann', 'petra.neumann@ticko.local', 1, 1, '2026-12-09 08:00:00'],
+	[9, 2, 'Kai Frisch',    'kai.frisch@ticko.local',    1, 1, '2026-12-09 08:05:00'],
 ];
 
 $kategorien = [

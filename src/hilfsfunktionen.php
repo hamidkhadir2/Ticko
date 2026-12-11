@@ -156,6 +156,8 @@ function laenge(string $text): int
 
 // ---------- Seitenweise Anzeige (Pagination) für lange Tabellen ----------
 const PRO_SEITE = 10;
+// Verwaltungsseiten (Tabelle + Formular daneben): weniger Zeilen, damit die Seite ohne Scrollen passt
+const PRO_SEITE_VERWALTUNG = 6;
 
 // Seite aus ?seite= lesen und auf 1 … letzte Seite begrenzen (ungültige Werte → Seite 1)
 function seiten_daten(int $treffer, int $proSeite = PRO_SEITE): array

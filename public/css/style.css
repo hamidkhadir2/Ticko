@@ -171,7 +171,7 @@ table.data tr:last-child td { border-bottom: 0; }
 .tabs { display: flex; gap: var(--spacing-sm); flex-wrap: wrap; margin-bottom: var(--spacing-md); list-style: none; padding: 0; }
 .tabs a { display: inline-block; padding: 6px 14px; border-radius: var(--radius-sm); border: 1px solid var(--color-border-default); background: var(--color-bg-surface); color: var(--color-text-secondary); text-decoration: none; }
 .tabs a[aria-current="true"] { background: var(--color-bg-primary-subtle); border-color: var(--color-bg-primary); color: var(--color-text-link); }
-.tabs .count { opacity: .8; }
+.tabs .count { opacity: 1; } /* volle Deckkraft: Kontrast WCAG AA (Lighthouse) */
 
 /* Seitennavigation unter langen Tabellen */
 .blaettern { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-md); flex-wrap: wrap; margin-top: var(--spacing-md); }
@@ -630,10 +630,29 @@ img.avatar { width: 40px; height: 40px; padding: 0; background: none; object-fit
 .grid-detail:has(.card-table) table.data td { padding-left: 14px; padding-right: 14px; }
 .name-zeile { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .zelle-aktion { text-align: right; white-space: nowrap; }
+
+/* Kompakte Verwaltungsansicht: niedrige Zeilen, damit viel ohne Scrollen sichtbar ist */
+.grid-detail:has(.card-table) table.data td { padding-top: 8px; padding-bottom: 8px; }
+.grid-detail:has(.card-table) table.data td .small { line-height: 1.35; }
+.grid-detail:has(.card-table) .name-zeile { gap: 2px 8px; }
+.grid-detail:has(.card-table) .name-zeile .badge { font-size: .6875rem; padding-top: 1px; padding-bottom: 1px; }
+.grid-detail:has(.card-table) .inline-form select { min-height: 32px; }
+
+/* Formular-Panel bleibt beim Scrollen sichtbar und ist kompakter – „anlegen“-Knopf immer erreichbar */
+.grid-detail:has(.card-table) > .panel { position: sticky; top: var(--spacing-md); padding: var(--spacing-md) 20px; }
+.grid-detail:has(.card-table) > .panel > .panel-titel { margin: calc(var(--spacing-md) * -1) -20px var(--spacing-md); padding: 10px 20px; }
+.grid-detail:has(.card-table) > .panel .field { margin-bottom: 12px; gap: 4px; }
+.grid-detail:has(.card-table) > .panel .field input,
+.grid-detail:has(.card-table) > .panel .field select { min-height: 36px; padding: 7px 10px; }
+.grid-detail:has(.card-table) > .panel .field input:focus,
+.grid-detail:has(.card-table) > .panel .field select:focus { padding: 6px 9px; }
+.grid-detail:has(.card-table) > .panel .field .hint { font-size: .8125rem; line-height: 1.35; }
+.grid-detail:has(.card-table) > .panel > p.mt-md { margin-top: 12px; margin-bottom: 0; }
 /* Erst wenn es wirklich zu eng wird: Panel unter die Tabelle, Felder nebeneinander */
 @media (max-width: 1200px) {
   .grid-detail:has(.card-table) { grid-template-columns: minmax(0, 1fr); }
   .grid-detail:has(.card-table) > .panel {
+    position: static;
     display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     column-gap: var(--spacing-md); align-items: start;
   }
@@ -675,7 +694,7 @@ dialog.bestaetigung p { margin: 0 0 22px; color: var(--color-text-secondary); }
 }
 
 /* =====================================================================
-   Typografie – eine Skala für alle Seiten (Jira-ähnlich)
+   Typografie – eine Skala für alle Seiten
    24 Seitentitel · 16 Abschnitt · 14 Text · 12 Beschriftung · 11 Kennzeichen
    400 Fließtext · 500 Bedienelemente · 600 Namen/Werte · 700 Titel/Kennzeichen
    ===================================================================== */
@@ -924,3 +943,21 @@ body.auth-seite .footer .bewegung-schalter { color: #FFFFFF; }
 
 /* Tabellen-Spalte (Tabelle + Seitennavigation) neben einem Formular */
 .tabelle-spalte { min-width: 0; }
+/* Verwaltungsseiten: weniger Abstand unten, damit Tabelle, Seiten und Fußzeile ohne Scrollen passen */
+.container:has(> .grid-detail .tabelle-spalte) { padding-bottom: var(--spacing-md); }
+
+/* Verwaltungsseiten kompakter: weniger Luft oben/unten, damit alles ohne Scrollen sichtbar ist */
+.container:has(> .grid-detail .tabelle-spalte) { padding-top: var(--spacing-md); padding-bottom: var(--spacing-sm); }
+.container:has(> .grid-detail .tabelle-spalte) > .page-head { margin-bottom: var(--spacing-md); }
+body:has(.tabelle-spalte) .footer { padding-top: var(--spacing-sm); padding-bottom: var(--spacing-sm); }
+/* Beschreibung einzeilig, zu langer Text endet mit „…“ (voller Text im Tooltip) */
+.grid-detail table.data td.zelle-kurz { max-width: 0; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+main:has(.tabelle-spalte) > .kontextleiste { padding-top: var(--spacing-md); }
+.grid-detail:has(> .tabelle-spalte) > .panel .field { margin-bottom: var(--spacing-sm); }
+/* Verwaltungsseiten: Tabellen-Spalte und Formular unten bündig; Inhalt des Formulars bleibt oben */
+@media (min-width: 1201px) {
+  .grid-detail:has(> .tabelle-spalte) { align-items: stretch; }
+  .grid-detail > .tabelle-spalte { display: flex; flex-direction: column; }
+  .grid-detail > .tabelle-spalte > .card-table { flex: 1 1 auto; }
+  .grid-detail:has(> .tabelle-spalte) > .panel { position: static; }
+}

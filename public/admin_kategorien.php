@@ -73,7 +73,7 @@ if ($suche !== '') {
 	$bedingung = ' WHERE (c.name LIKE :suche OR c.description LIKE :suche2)';
 	$suchWerte[':suche'] = $suchWerte[':suche2'] = '%' . $suche . '%';
 }
-$seiten = seiten_daten((int) sql('SELECT COUNT(*) FROM categories c' . $bedingung, $suchWerte)->fetchColumn());
+$seiten = seiten_daten((int) sql('SELECT COUNT(*) FROM categories c' . $bedingung, $suchWerte)->fetchColumn(), PRO_SEITE_VERWALTUNG);
 $liste = sql(
 	'SELECT c.id, c.name, c.description, COUNT(t.id) AS anzahl
 	 FROM categories c LEFT JOIN tickets t ON t.category_id = c.id' . $bedingung . '
@@ -109,8 +109,8 @@ require __DIR__ . '/../includes/header.php';
 				<?php endif; ?>
 				<?php foreach ($liste as $k): ?>
 					<tr>
-						<td><strong><?= e($k['name']) ?></strong></td>
-						<td class="muted"><?= e($k['description']) ?></td>
+						<td class="nowrap"><strong><?= e($k['name']) ?></strong></td>
+						<td class="muted zelle-kurz" title="<?= e($k['description']) ?>"><?= e($k['description']) ?></td>
 						<td><?= (int) $k['anzahl'] ?></td>
 						<td class="nowrap">
 							<a class="btn btn-secondary btn-small" href="?bearbeiten=<?= (int) $k['id'] ?>">Bearbeiten<span class="sr-only">: <?= e($k['name']) ?></span></a>
