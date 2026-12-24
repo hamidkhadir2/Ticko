@@ -1,6 +1,29 @@
 # Ticko
 Ticko is a web-based IT Helpdesk and Ticket Management System that enables employees to report IT issues and allows IT Support teams to manage, assign, and resolve support tickets efficiently.
 
+## So funktioniert es
+
+**Mitarbeiter** melden ein IT-Problem als Ticket (Kategorie und Priorität wählen,
+Problem beschreiben) und verfolgen den Status unter „Meine Tickets“.
+**IT-Support** sieht alle Tickets in der IT-Queue, übernimmt sie, antwortet mit
+Kommentaren und internen Notizen und setzt den Status bis „Gelöst“.
+**Admin** verwaltet Benutzer und Kategorien und behält die Übersicht.
+Ausführliche Anleitung: [docs/Benutzerhandbuch.md](docs/Benutzerhandbuch.md)
+
+### Screenshots
+
+![Ticko Dashboard des IT-Supports](docs/screenshots/dashboard.jpg)
+
+*Dashboard: offene, kritische und nicht zugewiesene Tickets auf einen Blick.*
+
+![Ticko IT-Queue](docs/screenshots/ticket-queue.jpg)
+
+*IT-Queue: alle Tickets mit Priorität und Status.*
+
+![Ticko Anmeldung](docs/screenshots/login.jpg)
+
+*Anmeldung mit Demo-Konto (siehe Installation unten).*
+
 ## Requirements
 
 - PHP 8.1 or newer (tested with XAMPP 8.2: PHP 8.2, MariaDB 10.4)
